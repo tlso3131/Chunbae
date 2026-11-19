@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@700&family=Pacifico&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script src="./image-slot.js"></script>
+<style>body{margin:0;background:#FFF6EF;color:#3A1F1A;font-family:Pretendard,system-ui,sans-serif;word-break:keep-all;text-wrap:pretty}a{color:#B8434A}a:hover{color:#E8402F}button{font-family:inherit;white-space:nowrap}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #EFD780;outline-offset:2px}input,select,textarea{font-family:inherit}</style>
+</helmet>
+<sc-if value="{{ showIntro }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ enterSite }}" style="position:fixed;inset:0;z-index:100;background:#FEFBF3;overflow:hidden;cursor:pointer">
+    <img src="assets/intro.png" alt="후끈정원" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.35) translateY(-3%);display:block">
+    <button type="button" onClick="{{ enterSite }}" aria-label="정원으로 들어가기" style="position:absolute;left:50%;bottom:6vh;translate:-50% 0;width:300px;height:108px;padding:0;background:none;border:0;cursor:pointer;transition:transform .25s" style-hover="transform:translateY(-4px) rotate(-1deg)">
+      <svg width="300" height="108" viewBox="0 0 320 112" fill="none" style="position:absolute;inset:0;overflow:visible">
+        <path d="M40 96 A28 28 0 0 1 32 44 A34 34 0 0 1 92 22 A40 40 0 0 1 168 14 A36 36 0 0 1 236 26 A30 30 0 0 1 288 46 A26 26 0 0 1 284 96 Q162 106 40 96 Z" fill="#FFFFFF" fill-opacity="0.92" stroke="#7FA8E0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"></path>
+        <path d="M42 94 A28 28 0 0 1 34 46 A34 34 0 0 1 93 25 A40 40 0 0 1 167 17 A36 36 0 0 1 234 29 A30 30 0 0 1 285 48 A26 26 0 0 1 281 93 Q162 103 42 94 Z" fill="none" stroke="#A9C6EE" stroke-width="2" stroke-dasharray="14 5 3 6" stroke-linecap="round" transform="translate(2 2)"></path>
+        <path d="M300 18 q6 -8 0 -16" stroke="#F4A0A0" stroke-width="3" stroke-linecap="round"></path>
+        <path d="M312 24 q6 -8 0 -16" stroke="#F4A0A0" stroke-width="3" stroke-linecap="round"></path>
+        <path d="M14 30 q-6 -8 0 -16" stroke="#E8C95A" stroke-width="3" stroke-linecap="round"></path>
+      </svg>
+      <span style="position:relative;display:flex;align-items:center;justify-content:center;height:100%;padding-top:14px;box-sizing:border-box;font-family:Gaegu,cursive;font-weight:700;font-size:28px;color:#4A72B8;letter-spacing:0.02em">정원으로 들어가기</span>
+    </button>
+  </div>
+</sc-if>
+<div style="min-height:100vh;display:flex;flex-direction:column;background:#FEFBF3 url(assets/bg-pattern.png) center top / 1400px auto repeat fixed">
+  <div style="background:#F38081;color:#3A1F1A;font-size:13px;font-weight:600;padding:9px 0;display:flex;justify-content:center;gap:28px;letter-spacing:0.02em">
+    <span>♨ 사우나 갈 때, 머리 위에 과일 하나</span><span>♨ 딸기 · 복숭아 · 귤 · 블루베리</span><span>♨ 2종 · 4종 세트로 골라 담기</span>
+  </div>
+  <nav style="position:sticky;top:0;z-index:20;background:rgba(255,246,239,0.92);backdrop-filter:blur(10px)">
+    <div style="max-width:1200px;margin:0 auto;padding:14px 40px;display:flex;align-items:center;gap:8px">
+      <button type="button" onClick="{{ goHome }}" style="background:none;border:0;padding:0;cursor:pointer;color:#B8434A;font-family:Jua,sans-serif;font-size:30px;margin-right:auto;display:flex;align-items:center;gap:10px"><img src="assets/logo-mark.png" alt="" style="width:40px;height:40px;border-radius:12px;display:block;object-fit:cover">후끈정원</button>
+      <sc-for list="{{ navs }}" as="n" hint-placeholder-count="3">
+        <button type="button" onClick="{{ n.onClick }}" style="background:{{ n.bg }};color:{{ n.color }};border:0;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:700;cursor:pointer" style-hover="background:#FDE0D4">{{ n.label }}</button>
+      </sc-for>
+      <div onMouseEnter="{{ menuOpen }}" onMouseLeave="{{ menuClose }}" style="position:relative">
+        <button type="button" onClick="{{ menuToggle }}" style="background:{{ villageBg }};color:{{ villageColor }};border:0;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px" style-hover="background:#FDE0D4">사우나 마을<span style="font-size:11px">▾</span></button>
+        <sc-if value="{{ menuShown }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;left:50%;top:100%;translate:-50% 0;padding-top:10px;z-index:30">
+            <div style="background:#FFFFFF;border-radius:24px;padding:10px;min-width:180px;box-shadow:0 14px 34px rgba(58,31,26,0.16);display:flex;flex-direction:column;gap:2px">
+              <sc-for list="{{ villageMenu }}" as="m" hint-placeholder-count="3">
+                <button type="button" onClick="{{ m.go }}" style="background:none;border:0;border-radius:16px;padding:12px 16px;font-size:15px;font-weight:700;color:#3A1F1A;cursor:pointer;text-align:center" style-hover="background:#FCDCDC;color:#B8434A">{{ m.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+      <button type="button" onClick="{{ goCart }}" style="margin-left:8px;display:flex;align-items:center;gap:8px;background:#3A1F1A;color:#FFF6EF;border:0;border-radius:999px;padding:10px 16px 10px 18px;font-size:15px;font-weight:700;cursor:pointer" style-hover="background:#5A332B">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+        장바구니<span style="min-width:22px;height:22px;border-radius:999px;background:#EFD780;color:#3A1F1A;display:grid;place-items:center;font-size:12px;padding:0 6px;box-sizing:border-box">{{ cartCount }}</span>
+      </button>
+    </div>
+  </nav>
+
+  <main style="flex:1">
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+    <div style="max-width:1200px;margin:0 auto;padding:16px 40px 0">
+      <section style="position:relative;background:#F38081;border-radius:40px;padding:72px 64px;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:48px;align-items:center;overflow:hidden;color:#3A1F1A">
+        <div style="position:absolute;width:420px;height:420px;border-radius:50%;background:#F79977;right:-80px;top:-120px"></div>
+        <div style="position:absolute;width:180px;height:180px;border-radius:50%;background:#EFD780;left:44%;bottom:-90px"></div>
+        <div style="position:relative">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px">
+            <span style="background:#FFF6EF;color:#B8434A;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;transform:rotate(-3deg)">무광 펠트</span>
+            <span style="background:#EFD780;color:#3A1F1A;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;transform:rotate(2deg)">눈을 덮는 종 모양</span>
+            <span style="background:#C8CE72;color:#3A1F1A;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;transform:rotate(-2deg)">과일 4종</span>
+          </div>
+          <h1 style="font-family:Jua,sans-serif;font-weight:400;font-size:clamp(52px,6vw,84px);line-height:1.08;margin:0"><span style="display:block">사우나 갈 때,</span><span style="display:block">머리 위에 <span style="background:#EFD780;border-radius:14px;padding:0 0.12em">과일</span> 하나!</span></h1>
+          <p style="font-size:18px;line-height:1.7;max-width:42ch;margin:24px 0 0">사우나 소품은 왜 다 단색일까요? 후끈정원은 무광 펠트에 과일 모티프를 더해, 땀 빼는 시간에도 내 취향을 쓰고 들어갈 수 있게 만들었어요.</p>
+          <div style="display:flex;gap:12px;margin-top:32px;flex-wrap:wrap">
+            <button type="button" onClick="{{ goShop }}" style="background:#FFF6EF;color:#3A1F1A;border:0;border-radius:999px;padding:16px 28px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 0 #D9686A" style-hover="transform:translateY(-2px)">과일 햇 고르기 →</button>
+            <button type="button" onClick="{{ goMate }}" style="background:transparent;color:#3A1F1A;border:2px solid #3A1F1A;border-radius:999px;padding:14px 26px;font-size:16px;font-weight:700;cursor:pointer" style-hover="background:#F9B5B5">사우나 메이트 찾기</button>
+          </div>
+        </div>
+        <div style="position:relative;height:480px">
+          <div style="position:absolute;right:20px;top:0;width:76%;aspect-ratio:4/5;background:#FFFFFF;padding:12px 12px 48px;border-radius:20px;transform:rotate(4deg);box-shadow:0 20px 40px rgba(80,20,10,0.25)">
+            <div style="width:100%;height:100%;position:relative;border-radius:12px;overflow:hidden"><image-slot id="hero-main" shape="rect" placeholder="대표 이미지 — 과일 햇 쓰고 사우나 중인 장면"></image-slot></div>
+          </div>
+          <div style="position:absolute;left:0;bottom:0;width:46%;aspect-ratio:1/1;background:#FFFFFF;padding:10px 10px 36px;border-radius:18px;transform:rotate(-6deg);box-shadow:0 16px 32px rgba(80,20,10,0.25)">
+            <div style="width:100%;height:100%;position:relative;border-radius:10px;overflow:hidden"><image-slot id="hero-sub" shape="rect" placeholder="과일 햇 4종 제품 컷"></image-slot></div>
+          </div>
+          <div style="position:absolute;right:-6px;bottom:40px;width:110px;height:110px;border-radius:50%;background:#EFD780;color:#3A1F1A;display:grid;place-items:center;text-align:center;font-family:Jua,sans-serif;font-size:20px;line-height:1.15;transform:rotate(12deg)">NEW<br>블루베리</div>
+        </div>
+      </section>
+
+      <section style="padding:96px 0 40px">
+        <div style="text-align:center;margin-bottom:40px">
+          <span style="display:inline-block;font-size:14px;font-weight:700;color:#B8434A;background:#FCDCDC;border-radius:999px;padding:6px 14px">SHOP</span>
+          <h2 style="font-family:Jua,sans-serif;font-weight:400;font-size:52px;margin:14px 0 0">오늘의 과일은?</h2>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px">
+          <sc-for list="{{ fruitCards }}" as="f" hint-placeholder-count="4">
+            <button type="button" onClick="{{ f.open }}" style="text-align:left;background:{{ f.light }};border:0;border-radius:32px;padding:16px 16px 20px;cursor:pointer;color:#3A1F1A;display:flex;flex-direction:column;gap:14px;transition:transform .2s" style-hover="transform:translateY(-6px) rotate(-1deg)">
+              <div style="aspect-ratio:1/1;width:100%;position:relative;border-radius:24px;overflow:hidden;pointer-events:none"><image-slot id="card-{{ f.id }}" shape="rect" placeholder="{{ f.name }} 햇 제품 사진"></image-slot>
+                <span style="position:absolute;top:12px;left:12px;background:#FFFFFF;color:{{ f.stockColor }};border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700">{{ f.stockLabel }}</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px">
+                <div><div style="font-family:Jua,sans-serif;font-size:26px">{{ f.name }} 햇</div><div style="font-size:14px;margin-top:2px;opacity:0.75">{{ f.price }}</div></div>
+                <span style="width:44px;height:44px;border-radius:50%;background:{{ f.color }};color:#3A1F1A;display:grid;place-items:center;font-size:20px;font-weight:700">→</span>
+              </div>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display:flex;justify-content:center;margin-top:28px">
+          <button type="button" onClick="{{ goSetShop }}" style="background:#3A1F1A;color:#FFF6EF;border:0;border-radius:999px;padding:16px 28px;font-size:16px;font-weight:700;cursor:pointer" style-hover="background:#5A332B">4종 세트로 다 모으기 →</button>
+        </div>
+      </section>
+
+      <section style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:40px 0 96px">
+        <div style="background:#FCDCDC;border-radius:32px;padding:32px;position:relative;overflow:hidden">
+          <div style="position:absolute;right:-24px;top:-24px;width:110px;height:110px;border-radius:50%;background:#F9B5B5"></div>
+          <div style="position:relative;font-family:Jua,sans-serif;font-size:44px;color:#B8434A">01</div>
+          <h3 style="position:relative;font-family:Jua,sans-serif;font-weight:400;font-size:28px;margin:12px 0 8px">무광 펠트</h3>
+          <p style="position:relative;font-size:15px;line-height:1.7;margin:0">반짝임 없는 무광 펠트로 만들어 과일 색이 차분하게 보여요.</p>
+        </div>
+        <div style="background:#FAF0CC;border-radius:32px;padding:32px;position:relative;overflow:hidden">
+          <div style="position:absolute;right:-24px;top:-24px;width:110px;height:110px;border-radius:50%;background:#F5E3A6"></div>
+          <div style="position:relative;font-family:Jua,sans-serif;font-size:44px;color:#8A6A10">02</div>
+          <h3 style="position:relative;font-family:Jua,sans-serif;font-weight:400;font-size:28px;margin:12px 0 8px">눈을 덮는 종 모양</h3>
+          <p style="position:relative;font-size:15px;line-height:1.7;margin:0">이마부터 눈까지 넉넉하게 덮는 종 모양이에요. 네 가지 과일 모두 같은 실루엣으로 맞췄어요.</p>
+        </div>
+        <div style="background:#EEF0CC;border-radius:32px;padding:32px;position:relative;overflow:hidden">
+          <div style="position:absolute;right:-24px;top:-24px;width:110px;height:110px;border-radius:50%;background:#DDE29E"></div>
+          <div style="position:relative;font-family:Jua,sans-serif;font-size:44px;color:#5F6A1E">03</div>
+          <h3 style="position:relative;font-family:Jua,sans-serif;font-weight:400;font-size:28px;margin:12px 0 8px">과일 모티프 시리즈</h3>
+          <p style="position:relative;font-size:15px;line-height:1.7;margin:0">딸기, 복숭아, 귤, 블루베리. 그날 기분에 맞는 과일을 골라 쓰세요.</p>
+        </div>
+      </section>
+    </div>
+
+    <div style="height:28px;background:radial-gradient(circle at 24px 28px, #BDD8F1 24px, transparent 25px) 0 0 / 48px 28px repeat-x"></div>
+    <section style="background:#BDD8F1">
+      <div style="max-width:1200px;margin:0 auto;padding:64px 40px 88px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center">
+        <div>
+          <span style="display:inline-block;font-size:14px;font-weight:700;color:#3C6A99;background:#FFFFFF;border-radius:999px;padding:6px 14px">COMMUNITY</span>
+          <h2 style="font-family:Jua,sans-serif;font-weight:400;font-size:52px;line-height:1.15;margin:16px 0 0;color:#3C6A99">우리 동네<br>SAUNA 마을</h2>
+          <p style="font-size:16px;line-height:1.7;margin:16px 0 0;max-width:38ch">가 본 사우나 중 좋았던 곳을 추천하고, 우리 동네에 숨어 있는 사우나를 찾아보세요. 지역별로 모아 볼 수 있어요.</p>
+          <div style="display:flex;gap:12px;margin-top:28px;flex-wrap:wrap">
+            <button type="button" onClick="{{ goPlaces }}" style="background:#3C6A99;color:#FFFFFF;border:0;border-radius:999px;padding:16px 26px;font-size:16px;font-weight:700;cursor:pointer" style-hover="background:#2F5680">추천 사우나 보기</button>
+            <button type="button" onClick="{{ goRecommend }}" style="background:#FFFFFF;color:#3C6A99;border:0;border-radius:999px;padding:16px 26px;font-size:16px;font-weight:700;cursor:pointer" style-hover="background:#E6F0FA">+ 우리 동네 사우나 추천하기</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <sc-for list="{{ placePreview }}" as="p" hint-placeholder-count="3">
+            <button type="button" onClick="{{ goPlaces }}" style="width:100%;text-align:left;background:#FFFFFF;border:0;border-radius:24px;padding:20px 24px;color:#3A1F1A;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center" style-hover="transform:translateX(6px)">
+              <span style="background:#FAF0CC;color:#7A5E0E;border-radius:16px;padding:10px 14px;font-size:13px;font-weight:800;text-align:center;line-height:1.3">{{ p.region }}</span>
+              <span style="font-size:17px;font-weight:700;white-space:normal">{{ p.name }}<span style="display:block;font-size:13px;font-weight:500;margin-top:4px;opacity:0.7">{{ p.type }} · {{ p.tagText }}</span></span>
+              <span style="background:#BDD8F1;color:#3C6A99;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700">♨ {{ p.likes }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+    <div style="height:28px;background:radial-gradient(circle at 24px 0, #BDD8F1 24px, transparent 25px) 0 0 / 48px 28px repeat-x"></div>
+
+    <div style="width:calc(100% - 80px);max-width:1120px;margin:64px auto 64px;padding:40px;box-sizing:border-box;background:#FFFFFF;border-radius:36px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:32px;gap:24px">
+        <div>
+          <span style="display:inline-block;font-size:14px;font-weight:700;color:#B8434A;background:#FCDCDC;border-radius:999px;padding:6px 14px">INSTAGRAM</span>
+          <h2 style="font-family:Jua,sans-serif;font-weight:400;font-size:44px;margin:14px 0 0">카드뉴스로 먼저 만나요</h2>
+        </div>
+        <button type="button" style="background:transparent;color:#B8434A;border:2px solid #F38081;border-radius:999px;padding:12px 22px;font-size:15px;font-weight:700;cursor:pointer" style-hover="background:#FCDCDC">인스타그램 팔로우 →</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px">
+        <sc-for list="{{ insta }}" as="p" hint-placeholder-count="4">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="aspect-ratio:4/5;position:relative;border-radius:24px;overflow:hidden;transform:rotate({{ p.rot }})"><image-slot id="insta-{{ $index }}" shape="rect" placeholder="카드뉴스 이미지"></image-slot></div>
+            <span style="font-size:15px;font-weight:600;text-align:center">{{ p.label }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="max-width:1200px;margin:0 auto;padding:0 40px 80px">
+      <section style="background:#EFD780;border-radius:40px;padding:72px 64px;display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap;position:relative;overflow:hidden">
+        <div style="position:absolute;width:260px;height:260px;border-radius:50%;background:#F5E3A6;right:18%;top:-130px"></div>
+        <h2 style="position:relative;font-family:Jua,sans-serif;font-weight:400;font-size:clamp(40px,4.6vw,60px);line-height:1.15;margin:0;color:#3A1F1A"><span style="display:block">땀 빼는 시간에도,</span><span style="display:block">내 취향 그대로!</span></h2>
+        <button type="button" onClick="{{ goShop }}" style="position:relative;background:#3A1F1A;color:#FFF6EF;border:0;border-radius:999px;padding:18px 30px;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 6px 0 #1E0F0C" style-hover="transform:translateY(-2px)">과일 햇 고르러 가기 →</button>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isShop }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:1200px;margin:0 auto;padding:32px 40px 88px">
+      <div style="font-size:14px;margin-bottom:24px;opacity:0.65">홈 › 사우나 상점 › {{ shopTitle }}</div>
+      <div style="display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:start">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div style="aspect-ratio:1/1;position:relative;border-radius:36px;overflow:hidden;background:{{ shopLight }}"><image-slot id="shop-{{ shopImg }}" shape="rect" placeholder="{{ shopTitle }} 대표 사진"></image-slot></div>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">
+            <sc-for list="{{ fruitOpts }}" as="o" hint-placeholder-count="4">
+              <button type="button" onClick="{{ o.select }}" style="padding:0;background:{{ o.light }};border:3px solid {{ o.border }};border-radius:22px;cursor:pointer;aspect-ratio:1/1;position:relative;overflow:hidden">
+                <div style="position:absolute;inset:0;pointer-events:none"><image-slot id="thumb-{{ o.id }}" shape="rect" placeholder="{{ o.name }}"></image-slot></div>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="position:sticky;top:96px;background:#FFFFFF;border-radius:36px;padding:36px;display:flex;flex-direction:column">
+          <span style="align-self:flex-start;font-size:13px;font-weight:700;color:#B8434A;background:#FCDCDC;border-radius:999px;padding:6px 12px">무광 펠트 사우나 햇</span>
+          <h1 style="font-family:Jua,sans-serif;font-weight:400;font-size:44px;line-height:1.15;margin:14px 0 0">{{ shopTitle }}</h1>
+          <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:10px">
+            <span style="font-size:24px;font-weight:800;color:#B8434A">{{ shopPrice }}</span>
+            <sc-if value="{{ shopUnit }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;font-weight:700;background:#EEF0CC;color:#5F6A1E;border-radius:999px;padding:4px 10px">{{ shopUnit }}</span></sc-if>
+          </div>
+          <p style="font-size:15px;line-height:1.7;margin:14px 0 0;opacity:0.85">{{ shopDesc }}</p>
+
+          <div style="font-size:14px;font-weight:700;margin:28px 0 10px">구성</div>
+          <div style="display:flex;background:#FFF0E8;border-radius:999px;padding:5px;align-self:flex-start;gap:4px">
+            <button type="button" onClick="{{ setSingle }}" style="border:0;border-radius:999px;padding:10px 22px;font-size:15px;font-weight:700;cursor:pointer;background:{{ segSingleBg }};color:{{ segSingleColor }}">단품</button>
+            <button type="button" onClick="{{ setSet2 }}" style="border:0;border-radius:999px;padding:10px 22px;font-size:15px;font-weight:700;cursor:pointer;background:{{ segSet2Bg }};color:#3A1F1A">2종 세트</button>
+            <button type="button" onClick="{{ setSet }}" style="border:0;border-radius:999px;padding:10px 22px;font-size:15px;font-weight:700;cursor:pointer;background:{{ segSetBg }};color:{{ segSetColor }}">4종 세트</button>
+          </div>
+
+          <sc-if value="{{ isSingle }}" hint-placeholder-val="{{ true }}">
+            <div style="font-size:14px;font-weight:700;margin:22px 0 10px">과일 선택</div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+              <sc-for list="{{ fruitOpts }}" as="o" hint-placeholder-count="4">
+                <button type="button" onClick="{{ o.select }}" style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:{{ o.bg }};border:2px solid {{ o.border }};border-radius:18px;font-size:15px;font-weight:700;cursor:pointer;color:#3A1F1A;opacity:{{ o.opacity }}">
+                  <span style="width:18px;height:18px;border-radius:50%;background:{{ o.color }};flex-shrink:0"></span>{{ o.name }}<span style="margin-left:auto;font-size:12px;font-weight:600;color:{{ o.stockColor }}">{{ o.stockLabel }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isSet2 }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 10px"><span style="font-size:14px;font-weight:700">과일 2개 고르기</span><span style="font-size:13px;font-weight:700;color:#B8434A">{{ pairCount }}/2 선택</span></div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+              <sc-for list="{{ pairOpts }}" as="o" hint-placeholder-count="4">
+                <button type="button" onClick="{{ o.toggle }}" style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:{{ o.bg }};border:2px solid {{ o.border }};border-radius:18px;font-size:15px;font-weight:700;cursor:pointer;color:#3A1F1A;opacity:{{ o.opacity }}">
+                  <span style="width:20px;height:20px;border-radius:50%;background:{{ o.color }};flex-shrink:0;display:grid;place-items:center;font-size:12px">{{ o.check }}</span>{{ o.name }}<span style="margin-left:auto;font-size:12px;font-weight:600;color:{{ o.stockColor }}">{{ o.stockLabel }}</span>
+                </button>
+              </sc-for>
+            </div>
+            <div style="margin-top:12px;font-size:13px;opacity:0.75">세 번째 과일을 누르면 먼저 고른 과일과 바뀌어요.</div>
+          </sc-if>
+          <sc-if value="{{ isSet }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top:22px;padding:16px 18px;background:#FFF0E8;border-radius:20px;font-size:14px;line-height:1.6">딸기 · 복숭아 · 귤 · 블루베리 햇이 하나씩 들어 있어요. <span style="font-weight:700;color:#B8434A">{{ setStockLabel }}</span></div>
+          </sc-if>
+
+          <div style="display:flex;align-items:center;gap:16px;margin-top:22px">
+            <span style="font-size:14px;font-weight:700">수량</span>
+            <div style="display:flex;align-items:center;background:#FFF0E8;border-radius:999px;padding:4px">
+              <button type="button" onClick="{{ qtyDown }}" style="width:36px;height:36px;border:0;border-radius:50%;background:#FFFFFF;font-size:18px;font-weight:700;cursor:pointer;color:#3A1F1A">−</button>
+              <span style="min-width:44px;text-align:center;font-weight:800">{{ qty }}</span>
+              <button type="button" onClick="{{ qtyUp }}" style="width:36px;height:36px;border:0;border-radius:50%;background:#FFFFFF;font-size:18px;font-weight:700;cursor:pointer;color:#3A1F1A">+</button>
+            </div>
+          </div>
+
+          <sc-if value="{{ canBuy }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:26px">
+              <button type="button" onClick="{{ addToCart }}" style="background:#F38081;color:#3A1F1A;border:0;border-radius:999px;padding:17px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 5px 0 #D9686A" style-hover="background:#B8434A">장바구니 담기</button>
+              <button type="button" onClick="{{ buyNow }}" style="background:#FFFFFF;color:#3A1F1A;border:2px solid #3A1F1A;border-radius:999px;padding:15px;font-size:16px;font-weight:700;cursor:pointer" style-hover="background:#FFF0E8">바로 구매하기</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ soldOutNow }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:26px">
+              <div style="background:#EFE6E1;color:#7A6660;border-radius:999px;padding:17px;font-size:16px;font-weight:700;text-align:center">품절된 과일이에요</div>
+              <button type="button" onClick="{{ restockAlert }}" style="background:#FAF0CC;color:#7A5E0E;border:0;border-radius:999px;padding:15px;font-size:15px;font-weight:700;cursor:pointer" style-hover="background:#F5E3A6">{{ restockLabel }}</button>
+            </div>
+          </sc-if>
+
+          <div style="margin-top:28px;display:grid;grid-template-columns:96px 1fr;gap:10px 12px;font-size:14px;padding-top:20px;border-top:2px dashed #F0DCD3">
+            <span style="font-weight:700">소재</span><span>무광 펠트</span>
+            <span style="font-weight:700">형태</span><span>눈을 덮는 종 모양</span>
+            <span style="font-weight:700">사이즈</span><span style="opacity:0.55">입력 예정</span>
+            <span style="font-weight:700">관리 방법</span><span style="opacity:0.55">입력 예정</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="position:sticky;top:72px;z-index:15;max-width:1200px;margin:0 auto;padding:0 40px 8px;box-sizing:border-box">
+      <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#FFFFFF;border-radius:999px;padding:0 24px;box-shadow:0 6px 20px rgba(58,31,26,0.08)">
+        <sc-for list="{{ detailTabs }}" as="t" hint-placeholder-count="5">
+          <button type="button" onClick="{{ t.select }}" style="background:none;border:0;border-bottom:3px solid {{ t.line }};margin-bottom:-1px;padding:22px 8px;font-size:17px;font-weight:{{ t.weight }};color:#3A1F1A;cursor:pointer;display:flex;justify-content:center;gap:6px" style-hover="background:#FFF3E6">{{ t.label }}<span style="color:#B8434A;font-weight:800">{{ t.count }}</span></button>
+        </sc-for>
+      </div>
+    </div>
+
+    <sc-if value="{{ dtInfo }}" hint-placeholder-val="{{ true }}">
+    <div style="width:calc(100% - 80px);max-width:1120px;margin:8px auto 88px;padding:24px 40px 8px;box-sizing:border-box;background:#FFFFFF;border-radius:36px">
+      <section style="position:relative;height:620px;overflow:hidden;border-radius:36px;background:linear-gradient(118deg,#FCDCDC 0 34%,#FAF0CC 34% 52%,#EEF0CC 52% 68%,#E3EEF9 68% 100%)">
+        <div style="position:absolute;left:50%;top:50%;width:520px;height:400px;translate:-50% -54%;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px rgba(58,31,26,0.18);rotate:-3deg"><image-slot id="detail-hero" shape="rect" placeholder="과일 햇 4종 플랫레이 사진"></image-slot></div>
+        <div style="position:absolute;left:6%;top:16%;font-family:Pacifico,cursive;font-size:118px;line-height:1;color:#F38081;rotate:-12deg;pointer-events:none;text-shadow:0 2px 0 #FFFFFF">Fruit</div>
+        <div style="position:absolute;right:6%;bottom:22%;font-family:Pacifico,cursive;font-size:118px;line-height:1;color:#F38081;rotate:-12deg;pointer-events:none;text-shadow:0 2px 0 #FFFFFF">on head</div>
+        <div style="position:absolute;left:4%;right:4%;top:58%;height:4px;background:#F38081;rotate:-12deg;border-radius:4px;pointer-events:none"></div>
+        <div style="position:absolute;right:5%;top:8%;width:128px;height:128px;border-radius:50%;border:2px solid #3A1F1A;display:grid;place-items:center;text-align:center;font-family:Gaegu,cursive;font-size:20px;line-height:1.15;rotate:10deg;background:#FFFFFF">무광 펠트<br>사우나 햇</div>
+      </section>
+
+      <section style="padding:72px 0 24px;text-align:center">
+        <div style="font-size:14px;letter-spacing:0.2em;font-weight:700;color:#3A1F1A">HUKKEUN GARDEN · SAUNA HAT</div>
+        <div style="font-family:Pacifico,cursive;font-size:30px;color:#F38081;margin-top:10px">Carry</div>
+        <div style="font-family:Jua,sans-serif;font-size:96px;line-height:1;color:#F38081;letter-spacing:0.06em">“FRUIT”</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px"><span style="width:90px;height:2px;background:#3A1F1A"></span><span style="font-family:Pacifico,cursive;font-size:24px;color:#F38081">to the sauna</span><span style="width:90px;height:2px;background:#3A1F1A"></span></div>
+        <p style="font-size:20px;letter-spacing:0.3em;font-weight:700;margin:24px 0 0">“사우나 갈 때, 머리 위에 과일 하나”</p>
+      </section>
+
+      <section style="padding:48px 0 88px">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:40px">
+          <div style="font-family:Jua,sans-serif;font-size:clamp(64px,8vw,112px);line-height:0.9;color:transparent;-webkit-text-stroke:2px #F38081;white-space:nowrap">4FRUIT</div>
+          <div style="font-size:15px;font-weight:700;color:#B8434A;line-height:1.7;text-align:right;padding-bottom:8px">딸기 · 복숭아 · 귤 · 블루베리<br>네 가지 과일, 하나의 종 모양</div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:center">
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <div style="background:#E3EEF9;border-radius:28px;padding:24px">
+              <div style="font-size:12px;font-weight:800;letter-spacing:0.1em;color:#3C6A99">POINT 01</div>
+              <div style="font-size:22px;font-weight:800;margin-top:6px">MATTE FELT</div>
+              <p style="font-size:15px;line-height:1.7;margin:8px 0 0">반짝임 없는 무광 펠트로 만들어 과일 색이 차분하게 보여요.</p>
+            </div>
+            <div style="background:#FAF0CC;border-radius:28px;padding:24px">
+              <div style="font-size:12px;font-weight:800;letter-spacing:0.1em;color:#7A5E0E">POINT 02</div>
+              <div style="font-size:22px;font-weight:800;margin-top:6px">SET</div>
+              <p style="font-size:15px;line-height:1.7;margin:8px 0 0">단품, 2종 세트, 4종 세트 중에서 골라 담을 수 있어요.</p>
+            </div>
+          </div>
+
+          <div style="position:relative;padding:18px">
+            <div style="position:absolute;left:0;top:0;width:55%;height:55%;border-radius:28px;background:radial-gradient(#BDD8F1 2px,transparent 2.5px) 0 0 / 14px 14px"></div>
+            <div style="position:absolute;right:0;bottom:0;width:45%;height:40%;border-radius:28px;background:repeating-linear-gradient(-45deg,#F9B5B5 0 8px,transparent 8px 18px)"></div>
+            <div style="position:relative;aspect-ratio:4/5;border-radius:32px;overflow:hidden;background:#FFF3E6"><image-slot id="detail-main" shape="rect" placeholder="과일 햇 착용·제품 대표 컷"></image-slot></div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <div style="background:#FCDCDC;border-radius:28px;padding:24px">
+              <div style="font-size:12px;font-weight:800;letter-spacing:0.1em;color:#B8434A">POINT 03</div>
+              <div style="font-size:22px;font-weight:800;margin-top:6px">BELL SHAPE</div>
+              <p style="font-size:15px;line-height:1.7;margin:8px 0 0">이마부터 눈까지 넉넉하게 덮는 종 모양이에요.</p>
+            </div>
+            <div style="background:#FFF3E6;border-radius:28px;padding:24px">
+              <div style="font-size:12px;font-weight:800;letter-spacing:0.1em;color:#B5542E">4COLOR</div>
+              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px">
+                <sc-for list="{{ fruitOpts }}" as="o" hint-placeholder-count="4">
+                  <button type="button" onClick="{{ o.selectTop }}" title="{{ o.name }}" style="aspect-ratio:1/1;border-radius:14px;border:3px solid {{ o.border }};background:linear-gradient(135deg,{{ o.color }} 0 50%,{{ o.light }} 50% 100%);cursor:pointer;padding:0"></button>
+                </sc-for>
+              </div>
+              <div style="font-size:13px;margin-top:10px;opacity:0.75">사이즈 · 입력 예정</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:center;margin-top:40px">
+          <button type="button" onClick="{{ toTop }}" style="background:#F38081;color:#3A1F1A;border:0;border-radius:999px;padding:16px 32px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 5px 0 #D9686A;display:flex;align-items:center;gap:10px" style-hover="transform:translateY(-2px)">CHECK · 지금 고르러 가기 <span style="font-size:18px">⇧</span></button>
+        </div>
+      </section>
+
+      <section style="position:relative">
+        <div style="display:flex;justify-content:flex-end;align-items:flex-end;gap:24px;padding-right:24px">
+          <div style="text-align:left;font-size:14px;font-weight:700;color:#B8434A;line-height:1.7;margin-bottom:14px">네 가지 과일 모두<br>같은 종 모양 실루엣이에요.</div>
+          <div style="font-family:Jua,sans-serif;font-size:clamp(64px,9vw,120px);line-height:0.8;color:transparent;-webkit-text-stroke:2px #F38081;position:relative;z-index:1;margin-bottom:-22px;white-space:nowrap">4COLOR</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:36px;overflow:hidden">
+          <sc-for list="{{ fruitOpts }}" as="o" hint-placeholder-count="4">
+            <div style="position:relative;aspect-ratio:3/4;background:{{ o.light }}">
+              <div style="position:absolute;inset:10% 10% 24%;border-radius:24px;overflow:hidden"><image-slot id="detail-color-{{ o.id }}" shape="rect" placeholder="{{ o.name }} 햇 단독 컷"></image-slot></div>
+              <div style="position:absolute;left:18px;right:18px;bottom:14px;display:flex;flex-direction:column;gap:2px">
+                <span style="font-family:Jua,sans-serif;font-size:22px;line-height:1.1">{{ o.name }}</span>
+                <span style="font-size:12px;font-weight:800;letter-spacing:0.06em;color:{{ o.dark }}">{{ o.en }}</span>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section style="padding:88px 0 96px">
+        <div style="text-align:center;margin-bottom:36px">
+          <div style="font-family:Pacifico,cursive;font-size:28px;color:#F38081">Pick your set</div>
+          <h3 style="font-family:Jua,sans-serif;font-weight:400;font-size:44px;margin:6px 0 0">구성 고르기</h3>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px">
+          <sc-for list="{{ setCards }}" as="c" hint-placeholder-count="3">
+            <button type="button" onClick="{{ c.pick }}" style="text-align:left;background:{{ c.bg }};border:0;border-radius:32px;padding:28px;cursor:pointer;color:#3A1F1A;display:flex;flex-direction:column;gap:8px" style-hover="transform:translateY(-4px)">
+              <span style="align-self:flex-start;background:#FFFFFF;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800">{{ c.tag }}</span>
+              <span style="font-family:Jua,sans-serif;font-size:30px;margin-top:6px">{{ c.name }}</span>
+              <span style="font-size:22px;font-weight:800">{{ c.price }}</span>
+              <span style="font-size:13px;font-weight:600;opacity:0.8">{{ c.unit }}</span>
+              <span style="margin-top:10px;font-size:14px;font-weight:800">이 구성으로 고르기 ⇧</span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="margin-top:40px;background:#FFF3E6;border-radius:28px;padding:28px 32px;display:grid;grid-template-columns:120px 1fr;gap:12px 16px;font-size:15px">
+          <span style="font-weight:800">소재</span><span>무광 펠트</span>
+          <span style="font-weight:800">형태</span><span>눈을 덮는 종 모양</span>
+          <span style="font-weight:800">구성</span><span>딸기 · 복숭아 · 귤 · 블루베리 (단품 / 2종 / 4종 세트)</span>
+          <span style="font-weight:800">사이즈</span><span style="opacity:0.55">입력 예정</span>
+          <span style="font-weight:800">관리 방법</span><span style="opacity:0.55">입력 예정</span>
+          <span style="font-weight:800">배송비</span><span>3,800원 · 5만 원 이상 구매 시 무료</span>
+        </div>
+      </section>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ dtRelated }}" hint-placeholder-val="{{ false }}">
+      <div style="width:calc(100% - 80px);max-width:1120px;margin:8px auto 88px;padding:40px;box-sizing:border-box;background:#FFFFFF;border-radius:36px">
+        <h3 style="font-family:Jua,sans-serif;font-weight:400;font-size:32px;margin:0 0 24px">이런 과일은 어때요?</h3>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px">
+          <sc-for list="{{ related }}" as="r" hint-placeholder-count="4">
+            <button type="button" onClick="{{ r.open }}" style="text-align:left;background:{{ r.light }};border:0;border-radius:28px;padding:14px 14px 18px;cursor:pointer;color:#3A1F1A;display:flex;flex-direction:column;gap:12px" style-hover="transform:translateY(-4px)">
+              <div style="aspect-ratio:1/1;position:relative;border-radius:20px;overflow:hidden;pointer-events:none"><image-slot id="card-{{ r.img }}" shape="rect" placeholder="{{ r.name }}"></image-slot></div>
+              <div style="padding:0 4px"><div style="font-family:Jua,sans-serif;font-size:22px">{{ r.name }}</div><div style="font-size:14px;font-weight:700;margin-top:2px">{{ r.price }}</div></div>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ dtReviews }}" hint-placeholder-val="{{ false }}">
+      <div style="width:calc(100% - 80px);max-width:1120px;margin:8px auto 88px;padding:40px;box-sizing:border-box;background:#FFFFFF;border-radius:36px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+          <h3 style="font-family:Jua,sans-serif;font-weight:400;font-size:32px;margin:0;white-space:nowrap;flex-shrink:0">구매후기 {{ reviewCount }}</h3>
+          <button type="button" onClick="{{ openReview }}" style="background:#F38081;color:#3A1F1A;border:0;border-radius:999px;padding:14px 24px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #D9686A">+ 후기 쓰기</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <sc-for list="{{ reviewList }}" as="r" hint-placeholder-count="3">
+            <div style="background:#FFF6EF;border-radius:24px;padding:18px;display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:20px;align-items:center">
+              <div style="width:96px;height:96px;position:relative;border-radius:18px;overflow:hidden;background:{{ r.light }}">
+                <sc-if value="{{ r.photo }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="후기 사진" style="width:100%;height:100%;background:center / cover no-repeat url({{ r.photo }})"></div></sc-if>
+                <sc-if value="{{ r.noPhoto }}" hint-placeholder-val="{{ true }}"><image-slot id="review-{{ r.id }}" shape="rect" placeholder="사진"></image-slot></sc-if>
+              </div>
+              <div>
+                <div style="display:flex;gap:8px;align-items:center"><span style="background:{{ r.light }};color:{{ r.dark }};border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700">{{ r.fruit }} 햇</span><span style="font-size:13px;opacity:0.7">{{ r.name }}</span></div>
+                <p style="font-size:15px;line-height:1.6;margin:8px 0 0">{{ r.text }}</p>
+              </div>
+              <button type="button" onClick="{{ r.like }}" style="background:#FCDCDC;color:#B8434A;border:0;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer">♥ {{ r.likes }}</button>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ dtQna }}" hint-placeholder-val="{{ false }}">
+      <div style="width:calc(100% - 80px);max-width:1120px;margin:8px auto 88px;padding:40px;box-sizing:border-box;background:#FFFFFF;border-radius:36px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+          <h3 style="font-family:Jua,sans-serif;font-weight:400;font-size:32px;margin:0;white-space:nowrap;flex-shrink:0">상품문의 {{ qnaCount }}</h3>
+          <button type="button" onClick="{{ openQna }}" style="background:#F38081;color:#3A1F1A;border:0;border-radius:999px;padding:14px 24px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #D9686A">+ 문의하기</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{ qnaList }}" as="q" hint-placeholder-count="3">
+            <div style="background:#FFF6EF;border-radius:22px;padding:18px 22px;display:grid;grid-template-columns:40px 80px minmax(0,1fr) 110px auto;gap:16px;align-items:center;font-size:15px">
+              <span style="opacity:0.5;font-weight:700">{{ q.no }}</span>
+              <span style="background:#FFF3E6;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;text-align:center">{{ q.cat }}</span>
+              <span style="font-weight:600">{{ q.title }}</span>
+              <span style="font-size:13px;opacity:0.7">{{ q.author }}</span>
+              <span style="background:{{ q.bg }};color:{{ q.color }};border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700">{{ q.status }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ dtGuide }}" hint-placeholder-val="{{ false }}">
+      <div style="width:calc(100% - 80px);max-width:1120px;margin:8px auto 88px;padding:40px;box-sizing:border-box;background:#FFFFFF;border-radius:36px;display:flex;flex-direction:column;gap:16px">
+        <h3 style="font-family:Jua,sans-serif;font-weight:400;font-size:32px;margin:0 0 8px">쇼핑가이드</h3>
+        <div style="background:#FFF6EF;border-radius:24px;padding:24px 28px;display:grid;grid-template-columns:140px 1fr;gap:12px 16px;font-size:15px;line-height:1.6">
+          <span style="font-weight:800">배송비</span><span>3,800원 · 5만 원 이상 구매 시 무료</span>
+          <span style="font-weight:800">결제 수단</span><span>계좌이체(무통장 입금)</span>
+          <span style="font-weight:800">배송 기간</span><span style="opacity:0.55">입력 예정</span>
+          <span style="font-weight:800">교환·반품</span><span style="opacity:0.55">입력 예정</span>
+          <span style="font-weight:800">고객센터</span><span style="opacity:0.55">입력 예정</span>
+        </div>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ isCart }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:1200px;margin:0 auto;padding:40px 40px 88px">
+      <h1 style="font-family:Jua,sans-serif;font-weight:400;font-size:48px;margin:0 0 28px">장바구니</h1>
+      <sc-if value="{{ cartEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#FCDCDC;border-radius:36px;padding:72px 40px;display:flex;flex-direction:column;gap:20px;align-items:center;text-align:center">
+          <div style="font-size:56px">🍓</div>
+          <p style="font-family:Jua,sans-serif;font-size:30px;margin:0">아직 머리 위에 올릴 과일이 없어요</p>
+          <button type="button" onClick="{{ goShop }}" style="background:#F38081;color:#3A1F1A;border:0;border-radius:999px;padding:16px 28px;font-size:16px;font-weight:800;cursor:pointer">과일 햇 고르기 →</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ cartHas }}" hint-placeholder-val="{{ true }}">
+        <div style="display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:28px;align-items:start">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <sc-for list="{{ lines }}" as="l" hint-placeholder-count="2">
+              <div style="background:#FFFFFF;border-radius:28px;padding:16px;display:grid;grid-template-columns:104px minmax(0,1fr) auto auto auto;gap:22px;align-items:center">
+                <div style="width:104px;height:104px;position:relative;border-radius:20px;overflow:hidden;background:{{ l.light }}"><image-slot id="shop-{{ l.img }}" shape="rect" placeholder="상품"></image-slot></div>
+                <div><div style="font-family:Jua,sans-serif;font-size:22px">{{ l.label }}</div><div style="font-size:13px;margin-top:4px;opacity:0.7">{{ l.unit }}</div></div>
+                <div style="display:flex;align-items:center;background:#FFF0E8;border-radius:999px;padding:4px">
+                  <button type="button" onClick="{{ l.dec }}" style="width:32px;height:32px;border:0;border-radius:50%;background:#FFFFFF;font-weight:700;cursor:pointer;color:#3A1F1A">−</button>
+                  <span style="min-width:36px;text-align:center;font-weight:800">{{ l.qty }}</span>
+                  <button type="button" onClick="{{ l.inc }}" style="width:32px;height:32px;border:0;border-radius:50%;background:#FFFFFF;font-weight:700;cursor:pointer;color:#3A1F1A">+</button>
+                </div>
+                <div style="min-width:96px;font-weight:800">{{ l.total }}</div>
+                <button type="button" onClick="{{ l.remove }}" style="background:none;border:0;color:#B8434A;font-size:14px;font-weight:700;cursor:pointer;padding:8px">삭제</button>
+              </div>
+            </sc-for>
+          </div>
+          <div style="background:#FFFFFF;border-radius:32px;padding:28px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;font-size:15px"><span>상품 금액</span><span>{{ subtotal }}</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:15px"><span>배송비</span><span>{{ shipLabel }}</span></div>
+            <div style="background:#EEF0CC;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+              <span style="font-size:13px;font-weight:700;color:#5F6A1E">{{ shipNote }}</span>
+              <div style="height:8px;border-radius:999px;background:#FFFFFF;overflow:hidden"><div style="height:100%;width:{{ shipPct }};background:#C8CE72;border-radius:999px"></div></div>
+            </div>
+            <div style="border-top:2px dashed #F0DCD3;margin:6px 0"></div>
+            <div style="display:flex;justify-content:space-between;font-size:20px;font-weight:800"><span>합계</span><span style="color:#B8434A">{{ grandTotal }}</span></div>
+            <span style="font-size:12px;opacity:0.7">배송비 3,800원 · 5만 원 이상 구매 시 무료</span>
+            <button type="button" onClick="{{ goCheckout }}" style="margin-top:8px;background:#F38081;color:#3A1F1A;border:0;border-radius:999px;padding:17px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 5px 0 #D9686A" style-hover="background:#B8434A">주문하기 →</button>
+            <button type="button" onClick="{{ goShop }}" style="background:none;border:0;color:#3A1F1A;font-size:14px;font-weight:700;cursor:pointer;padding:8px">과일 더 고르기</button>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isCheckout }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:1200px;margin:0 auto;padding:40px 40px 88px">
+      <h1 style="font-family:Jua,sans-serif;font-weight:400;font-size:48px;margin:0 0 28px">주문 · 결제</h1>
+      <div style="display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px;align-items:start">
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <div style="background:#FFFFFF;border-radius:32px;padding:28px;display:flex;flex-direction:column;gap:16px">
+            <h2 style="font-family:Jua,sans-serif;font-weight:400;font-size:26px;margin:0">배송 정보</h2>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">받는 분<input value="{{ fv.cName }}" onChange="{{ on.cName }}" placeholder="이름" style="border:2px solid #F0DCD3;background:#FFFAF6;border-radius:16px;padding:13px 16px;font-size:15px;color:#3A1F1A"></label>
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">연락처<input value="{{ fv.cPhone }}" onChange="{{ on.cPhone }}" placeholder="010-0000-0000" style="border:2px solid #F0DCD3;background:#FFFAF6;border-radius:16px;padding:13px 16px;font-size:15px;color:#3A1F1A"></label>
+            </div>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">주소<input value="{{ fv.cAddr }}" onChange="{{ on.cAddr }}" placeholder="도로명 주소" style="border:2px solid #F0DCD3;background:#FFFAF6;border-radius:16px;padding:13px 16px;font-size:15px;color:#3A1F1A"></label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">배송 메모<input value="{{ fv.cMemo }}" onChange="{{ on.cMemo }}" placeholder="예) 문 앞에 놓아 주세요" style="border:2px solid #F0DCD3;background:#FFFAF6;border-radius:16px;padding:13px 16px;font-size:15px;color:#3A1F1A"></label>
+          </div>
+          <div style="background:#FFFFFF;border-radius:32px;padding:28px;display:flex;flex-direction:column;gap:14px">
+            <h2 style="font-family:Jua,sans-serif;font-weight:400;font-size:26px;margin:0">결제 수단</h2>
+            <div style="font-size:14px;opacity:0.75">현재는 계좌이체(무통장 입금)만 가능해요. 결제하기를 누르면 입금 계좌가 안내돼요.</div>
+            <div style="display:grid;grid-template-columns:minmax(0,220px);gap:10px">
+              <sc-for list="{{ pays }}" as="p" hint-placeholder-count="1">
+                <button type="button" onClick="{{ p.select }}" style="border:2px solid {{ p.border }};background:{{ p.bg }};border-radius:18px;padding:16px 10px;font-size:14px;font-weight:700;cursor:pointer;color:#3A1F1A">{{ p.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+        <div style="background:#FCDCDC;border-radius:32px;padding:28px;display:flex;flex-direction:column;gap:12px">
+          <h2 style="font-family:Jua,sans-serif;font-weight:400;font-size:24px;margin:0 0 4px">주문 상품</h2>
+          <sc-for list="{{ lines }}" as="l" hint-placeholder-count="2">
+            <div style="display:flex;justify-content:space-between;font-size:15px;gap:12px"><span>{{ l.label }} × {{ l.qty }}</span><span style="font-weight:700">{{ l.total }}</span></div>
+          </sc-for>
+          <div style="border-top:2px dashed #F4B8B0;margin:6px 0"></div>
+          <div style="display:flex;justify-content:space-between;font-size:15px"><span>상품 금액</span><span>{{ subtotal }}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:15px"><span>배송비</span><span>{{ shipLabel }}</span></div>
+          <span style="font-size:12px;opacity:0.75">배송비 3,800원 · 5만 원 이상 구매 시 무료</span>
+          <div style="display:flex;justify-content:space-between;font-size:20px;font-weight:800;margin-top:4px"><span>결제 금액</span><span style="color:#B8434A">{{ grandTotal }}</span></div>
+          <label style="display:flex;gap:10px;align-items:center;font-size:14px;margin-top:4px;cursor:pointer"><input type="checkbox" checked="{{ agree }}" onChange="{{ toggleAgree }}" style="width:20px;height:20px;accent-color:#F38081">주문 내용을 확인했고 결제에 동의해요</label>
+          <button type="button" disabled="{{ payDisabled }}" onClick="{{ placeOrder }}" style="margin-top:6px;background:#F38081;color:#3A1F1A;border:0;border-radius:999px;padding:17px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 5px 0 #D9686A;opacity:{{ payOpacity }}">결제하기 →</button>
+          <sc-if value="{{ payHint }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#D9686A">받는 분, 연락처, 주소를 입력하고 동의에 체크해 주세요.</span></sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isDeposit }}" hint-placeholder-val="{{ false }}">
+    <div style="width:calc(100% - 80px);max-width:640px;margin:48px auto 88px;padding:44px;box-sizing:border-box;background:#FFFFFF;border-radius:40px;display:flex;flex-direction:column;gap:16px">
+      <span style="align-self:flex-start;background:#FAF0CC;color:#7A5E0E;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:800">주문번호 {{ orderNo }} · 입금 대기</span>
+      <h1 style="font-family:Jua,sans-serif;font-weight:400;font-size:44px;line-height:1.2;margin:4px 0 0">아래 계좌로<br>입금해 주세요</h1>
+      <p style="font-size:15px;line-height:1.7;margin:0;opacity:0.8">입금을 마치고 "입금 완료했어요"를 누르면 주문이 완료돼요.</p>
+      <div style="background:#FFF6EF;border-radius:24px;padding:22px 24px;display:grid;grid-template-columns:80px 1fr;gap:10px 14px;font-size:16px">
+        <span style="font-weight:800">은행</span><span>{{ accBank }}</span>
+        <span style="font-weight:800">계좌번호</span><span style="font-weight:800;letter-spacing:0.02em">{{ accNumber }}</span>
+        <span style="font-weight:800">예금주</span><span>{{ accHolder }}</span>
+        <span style="font-weight:800">입금액</span><span style="font-weight:800;color:#B8434A;font-size:20px">{{ orderTotal }}</span>
+        <span style="font-weight:800">입금자명</span><span>{{ orderName }}</span>
+      </div>
+      <button type="button" onClick="{{ copyAccount }}" style="align-self:flex-start;background:#FFF3E6;color:#3A1F1A;border:0;border-radius:999px;padding:12px 20px;font-size:14px;font-weight:700;cursor:pointer" style-hover="background:#FDE0D4">계좌번호 복사하기</button>
+      <button type="button" onClick="{{ confirmDeposit }}" style="margin-top:8px;background:#F38081;color:#3A1F1A;border:0;border-radius:999px;padding:18px;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 5px 0 #D9686A" style-hover="background:#F79977">입금 완료했어요 →</button>
+      <button type="button" onClick="{{ backToCheckout }}" style="background:none;border:0;color:#3A1F1A;font-size:14px;font-weight:700;cursor:pointer;padding:6px">주문 정보 수정하기</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:1200px;margin:0 auto;padding:32px 40px 88px">
+      <div style="background:#EFD780;border-radius:40px;padding:88px 64px;text-align:center;display:flex;flex-direction:column;align-items:center">
+        <span style="background:#FFF6EF;color:#7A5E0E;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700">주문번호 {{ orderNo }}</span>
+        <h1 style="font-family:Jua,sans-serif;font-weight:400;font-size:64px;line-height:1.15;margin:24px 0 0">주문 완료!<br>곧 과일이 배달돼요</h1>
+
+        <p style="font-size:17px;line-height:1.7;margin:20px 0 0;max-width:44ch">과일 햇 쓰고 갈 사우나를 아직 못 정했다면,<br>우리 동네 SAUNA 마을에서 추천받아 보세요.</p>
+        <div style="display:flex;gap:12px;margin-top:32px">
+          <button type="button" onClick="{{ goPlaces }}" style="background:#3A1F1A;color:#FFF6EF;border:0;border-radius:999px;padding:16px 26px;font-size:16px;font-weight:700;cursor:pointer">우리 동네 사우나 찾기</button>
+          <button type="button" onClick="{{ goHome }}" style="background:#FFF6EF;color:#3A1F1A;border:0;border-radius:999px;padding:16px 26px;font-size:16px;font-weight:700;cursor:pointer">홈으로</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isCommunity }}" hint-placeholder-val="{{ false }}">
+    <div style="width:calc(100% - 80px);max-width:1120px;margin:32px auto 88px;padding:40px;box-sizing:border-box;background:#FFFFFF;border-radius:36px">
+      <h1 style="font-family:Jua,sans-serif;font-weight:400;font-size:48px;margin:0">우리 동네 SAUNA 마을</h1>
+      <p style="font-size:16px;margin:10px 0 0;opacity:0.8">내가 가 본 좋은 사우나를 추천하고, 이웃이 추천한 동네 사우나를 찾아보세요.</p>
+      <div style="display:flex;gap:8px;margin-top:28px;background:#FFF3E6;border-radius:999px;padding:6px;align-self:flex-start;width:fit-content">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+          <button type="button" onClick="{{ t.select }}" style="background:{{ t.bg }};color:{{ t.color }};border:0;border-radius:999px;padding:12px 22px;font-size:15px;font-weight:700;cursor:pointer">{{ t.label }}</button>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{ tabPlaces }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding:28px 0 20px;flex-wrap:wrap">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <sc-for list="{{ regionChips }}" as="c" hint-placeholder-count="7">
+              <button type="button" onClick="{{ c.select }}" style="background:{{ c.bg }};color:{{ c.color }};border:2px solid {{ c.border }};border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer">{{ c.label }}</button>
+            </sc-for>
+          </div>
+          <button type="button" onClick="{{ openPlace }}" style="background:#F38081;color:#3A1F1A;border:0;border-radius:999px;padding:14px 24px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #D9686A">+ 사우나 추천하기</button>
+        </div>
+        <div style="font-size:15px;font-weight:600;margin-bottom:16px">{{ regionTitle }} 추천 사우나 {{ placeCount }}곳</div>
+        <sc-if value="{{ noPlaces }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#FFF6EF;border-radius:28px;padding:56px 32px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px">
+            <p style="font-family:Jua,sans-serif;font-size:26px;margin:0">아직 이 지역 추천이 없어요</p>
+            <button type="button" onClick="{{ openPlace }}" style="background:#3C6A99;color:#FFFFFF;border:0;border-radius:999px;padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer">첫 번째로 추천하기</button>
+          </div>
+        </sc-if>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px">
+          <sc-for list="{{ placeList }}" as="p" hint-placeholder-count="3">
+            <div style="background:#FFF6EF;border-radius:28px;padding:12px 12px 20px;display:flex;flex-direction:column;gap:12px">
+              <div style="aspect-ratio:4/3;position:relative;border-radius:20px;overflow:hidden;background:#BDD8F1">
+                <sc-if value="{{ p.photo }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="사우나 사진" style="width:100%;height:100%;background:center / cover no-repeat url({{ p.photo }})"></div></sc-if>
+                <sc-if value="{{ p.noPhoto }}" hint-placeholder-val="{{ true }}"><image-slot id="place-{{ p.id }}" shape="rect" placeholder="사우나 사진"></image-slot></sc-if>
+                <span style="position:absolute;top:12px;left:12px;background:#FAF0CC;color:#7A5E0E;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;pointer-events:none">{{ p.region }}</span>
+              </div>
+              <div style="padding:0 6px;display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+                  <span style="font-family:Jua,sans-serif;font-size:24px">{{ p.name }}</span>
+                  <span style="font-size:13px;font-weight:700;color:#3C6A99">{{ p.type }}</span>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <sc-for list="{{ p.tags }}" as="t" hint-placeholder-count="2">
+                    <span style="background:#FFF0E8;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700">#{{ t }}</span>
+                  </sc-for>
+                </div>
+                <p style="font-size:14px;line-height:1.6;margin:0">“{{ p.text }}”</p>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+                  <span style="font-size:13px;opacity:0.7">추천 · {{ p.author }}</span>
+                  <button type="button" onClick="{{ p.like }}" style="background:{{ p.likeBg }};color:{{ p.likeColor }};border:0;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer">♨ 가 볼래요 {{ p.likes }}</button>
+                </div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ tabNotice }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:28px 0 20px;font-size:15px;font-weight:600">후끈정원 소식을 알려 드려요.</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{ noticeList }}" as="n" hint-placeholder-count="3">
+            <div style="background:#FFF6EF;border-radius:22px;overflow:hidden">
+              <button type="button" onClick="{{ n.toggle }}" style="width:100%;background:none;border:0;padding:18px 22px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:16px;align-items:center;font-size:15px;color:#3A1F1A;cursor:pointer;text-align:left">
+                <span style="background:{{ n.tagBg }};color:{{ n.tagColor }};border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800">{{ n.tag }}</span>
+                <span style="font-weight:700;white-space:normal">{{ n.title }}</span>
+                <span style="font-size:13px;opacity:0.6">{{ n.date }}</span>
+                <span style="font-size:13px;font-weight:800">{{ n.arrow }}</span>
+              </button>
+              <sc-if value="{{ n.open }}" hint-placeholder-val="{{ false }}">
+                <p style="margin:0;padding:0 22px 22px;font-size:15px;line-height:1.75;white-space:pre-line">{{ n.body }}</p>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ tabQna }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:28px 0 20px">
+          <span style="font-size:15px;font-weight:600">상품·배송·이벤트 무엇이든 물어보세요.</span>
+          <button type="button" onClick="{{ openQna }}" style="background:#F38081;color:#3A1F1A;border:0;border-radius:999px;padding:14px 24px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #D9686A">+ 문의하기</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{ qnaList }}" as="q" hint-placeholder-count="3">
+            <div style="background:#FFF6EF;border-radius:22px;padding:18px 22px;display:grid;grid-template-columns:40px 80px minmax(0,1fr) 110px auto;gap:16px;align-items:center;font-size:15px">
+              <span style="opacity:0.5;font-weight:700">{{ q.no }}</span>
+              <span style="background:#FFF0E8;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;text-align:center">{{ q.cat }}</span>
+              <span style="font-weight:600">{{ q.title }}</span>
+              <span style="font-size:13px;opacity:0.7">{{ q.author }}</span>
+              <span style="background:{{ q.bg }};color:{{ q.color }};border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700">{{ q.status }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+  </main>
+
+  <footer style="background:#3A1F1A;color:#FFF6EF;border-radius:40px 40px 0 0">
+    <div style="max-width:1200px;margin:0 auto;padding:48px 40px 0;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:12px">
+        <img src="assets/logo-mark.png" alt="" style="width:40px;height:40px;border-radius:12px;display:block">
+        <span style="font-family:Jua,sans-serif;font-size:30px;color:#F38081">후끈정원</span>
+      </div>
+      <div style="display:flex;gap:10px">
+        <a href="#" aria-label="인스타그램" style="width:44px;height:44px;border-radius:50%;background:#4C2C25;color:#FFF6EF;display:grid;place-items:center" style-hover="background:#5E3A31"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"></circle></svg></a>
+        <a href="#" aria-label="유튜브" style="width:44px;height:44px;border-radius:50%;background:#4C2C25;color:#FFF6EF;display:grid;place-items:center" style-hover="background:#5E3A31"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 17a24 24 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49 49 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24 24 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49 49 0 0 1-16.2 0A2 2 0 0 1 2.5 17"></path><path d="m10 15 5-3-5-3z"></path></svg></a>
+      </div>
+    </div>
+
+    <div style="max-width:1200px;margin:0 auto;padding:36px 40px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:36px 40px">
+      <div style="grid-column:1 / -1">
+        <div style="display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;font-weight:600">
+          <a href="#" style="color:#FFF6EF;text-decoration:none">브랜드스토리</a>
+          <a href="#" style="color:#FFF6EF;text-decoration:none">이용약관</a>
+          <a href="#" style="color:#FFF6EF;text-decoration:none;font-weight:800">개인정보처리방침</a>
+          <a href="#" style="color:#FFF6EF;text-decoration:none">쇼핑가이드</a>
+          <a href="#" style="color:#FFF6EF;text-decoration:none">고객센터</a>
+        </div>
+        <div style="margin-top:24px;font-size:13px;line-height:2;color:#D9C8C2">
+          <div>상호명 <span style="color:#FFF6EF">후끈정원</span> &nbsp; 대표자 <span style="opacity:0.55">입력 예정</span> &nbsp; 전화 <span style="opacity:0.55">입력 예정</span></div>
+          <div>사업자등록번호 <span style="opacity:0.55">입력 예정</span> &nbsp; 통신판매업신고 <span style="opacity:0.55">입력 예정</span></div>
+          <div>주소 <span style="opacity:0.55">입력 예정</span></div>
+          <div>개인정보관리책임자 <span style="opacity:0.55">입력 예정</span> (<span style="opacity:0.55">이메일 입력 예정</span>)</div>
+        </div>
+        <div style="margin-top:16px;font-size:12px;letter-spacing:0.04em;opacity:0.55">(C) 후끈정원 HUKKEUN GARDEN. ALL RIGHTS RESERVED.</div>
+      </div>
+      <div>
+        <div style="font-size:15px;font-weight:800">고객센터</div>
+        <div style="font-family:Jua,sans-serif;font-size:clamp(20px,2.2vw,28px);margin-top:16px;color:#F38081;white-space:nowrap">000.0000.0000</div>
+        <div style="margin-top:10px;font-size:13px;line-height:1.9;color:#D9C8C2">
+          <div>평일 : <span style="opacity:0.55">입력 예정</span></div>
+          <div>점심 : <span style="opacity:0.55">입력 예정</span></div>
+          <div>휴무 : <span style="opacity:0.55">입력 예정</span></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:15px;font-weight:800">입금계좌정보</div>
+        <div style="margin-top:16px;font-size:13px;line-height:1.9;color:#D9C8C2">
+          <div>은행 <span style="opacity:0.55">입력 예정</span></div>
+          <div>계좌번호 <span style="opacity:0.55">입력 예정</span></div>
+          <div style="margin-top:10px">예금주 : <span style="opacity:0.55">입력 예정</span></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:15px;font-weight:800">교환/반품주소지</div>
+        <div style="margin-top:16px;font-size:13px;line-height:1.9;color:#D9C8C2"><span style="opacity:0.55">주소 입력 예정</span></div>
+      </div>
+    </div>
+
+    <div style="max-width:1200px;margin:0 auto;padding:0 40px 48px">
+      <div style="background:#4C2C25;border-radius:28px;padding:20px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap">
+        <div style="font-family:Jua,sans-serif;font-size:22px">후끈 소식 받기</div>
+        <sc-if value="{{ notSubscribed }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;gap:8px;background:#FFF6EF;border-radius:999px;padding:6px;flex:1;min-width:280px;max-width:460px">
+            <input type="email" value="{{ fv.email }}" onChange="{{ on.email }}" placeholder="이메일 주소" style="flex:1;border:0;background:transparent;padding:10px 14px;font-size:15px;color:#3A1F1A;outline:none">
+            <button type="button" onClick="{{ subscribe }}" style="background:#F38081;color:#3A1F1A;border:0;border-radius:999px;padding:12px 22px;font-size:15px;font-weight:800;cursor:pointer">구독</button>
+          </div>
+          <span style="display:block;font-size:13px;opacity:0.75">새 과일 출시, 사우나 데이 소식을 가장 먼저 보내 드려요.</span>
+        </sc-if>
+        <sc-if value="{{ subscribed }}" hint-placeholder-val="{{ false }}">
+          <p style="font-size:16px;margin:0">구독 완료! 새 과일이 익으면 메일로 알려 드릴게요.</p>
+        </sc-if>
+      </div>
+    </div>
+  </footer>
+
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:60;background:#3A1F1A;color:#FFF6EF;border-radius:999px;padding:14px 22px;display:flex;gap:18px;align-items:center;box-shadow:0 12px 30px rgba(58,31,26,0.3);font-size:15px;font-weight:600;white-space:nowrap">
+      {{ toast }}
+      <sc-if value="{{ toastCart }}"><button type="button" onClick="{{ goCart }}" style="background:#EFD780;border:0;border-radius:999px;color:#3A1F1A;font-weight:800;cursor:pointer;padding:8px 14px">장바구니 보기 →</button></sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ dialogOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeDialog }}" style="position:fixed;inset:0;z-index:50;background:rgba(58,31,26,0.45);display:grid;place-items:center;padding:24px">
+      <div onClick="{{ stop }}" style="width:min(500px,100%);background:#FFF6EF;border-radius:32px;padding:32px;display:flex;flex-direction:column;gap:14px;box-shadow:0 24px 60px rgba(58,31,26,0.35)">
+        <sc-if value="{{ dPlace }}">
+          <div style="font-family:Jua,sans-serif;font-size:30px">우리 동네 사우나 추천하기</div>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">사진<input type="file" accept="image/*" onChange="{{ onPhoto }}" style="border:2px dashed #F4B8B0;background:#FFFFFF;border-radius:16px;padding:14px;font-size:14px"></label>
+          <sc-if value="{{ photoPreview }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="미리보기" style="width:100%;height:180px;border-radius:20px;background:center / cover no-repeat url({{ photoPreview }})"></div></sc-if>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">사우나 이름<input value="{{ fv.pName }}" onChange="{{ on.pName }}" placeholder="예) 골목 끝 목욕탕" style="border:2px solid #F0DCD3;background:#FFFFFF;border-radius:16px;padding:12px 14px;font-size:15px;color:#3A1F1A"></label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">지역<select value="{{ fv.pRegion }}" onChange="{{ on.pRegion }}" style="border:2px solid #F0DCD3;background:#FFFFFF;border-radius:16px;padding:12px 14px;font-size:15px;color:#3A1F1A"><option>서울</option><option>경기·인천</option><option>부산</option><option>대구·경북</option><option>제주</option><option>그 외 지역</option></select></label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">종류<select value="{{ fv.pType }}" onChange="{{ on.pType }}" style="border:2px solid #F0DCD3;background:#FFFFFF;border-radius:16px;padding:12px 14px;font-size:15px;color:#3A1F1A"><option>대중목욕탕</option><option>찜질방</option><option>호텔·스파</option><option>핀란드식 사우나</option></select></label>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:700">좋았던 점
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <sc-for list="{{ tagOpts }}" as="t" hint-placeholder-count="6">
+                <button type="button" onClick="{{ t.toggle }}" style="background:{{ t.bg }};color:{{ t.color }};border:2px solid {{ t.border }};border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer">#{{ t.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">추천 한마디<textarea value="{{ fv.pText }}" onChange="{{ on.pText }}" placeholder="어떤 점이 좋았나요?" style="border:2px solid #F0DCD3;background:#FFFFFF;border-radius:16px;padding:12px 14px;font-size:15px;min-height:80px;resize:vertical;color:#3A1F1A"></textarea></label>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px"><button type="button" onClick="{{ closeDialog }}" style="background:#FFFFFF;color:#3A1F1A;border:0;border-radius:999px;padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer">취소</button><button type="button" onClick="{{ submitPlace }}" style="background:#F38081;color:#3A1F1A;border:0;border-radius:999px;padding:13px 22px;font-size:15px;font-weight:800;cursor:pointer">추천하기</button></div>
+        </sc-if>
+        <sc-if value="{{ dReview }}">
+          <div style="font-family:Jua,sans-serif;font-size:30px">사우나 후기 올리기</div>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">사진<input type="file" accept="image/*" onChange="{{ onPhoto }}" style="border:2px dashed #F4B8B0;background:#FFFFFF;border-radius:16px;padding:14px;font-size:14px"></label>
+          <sc-if value="{{ photoPreview }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="미리보기" style="width:100%;height:200px;border-radius:20px;background:center / cover no-repeat url({{ photoPreview }})"></div></sc-if>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">닉네임<input value="{{ fv.rName }}" onChange="{{ on.rName }}" placeholder="예) 땀방울" style="border:2px solid #F0DCD3;background:#FFFFFF;border-radius:16px;padding:12px 14px;font-size:15px;color:#3A1F1A"></label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">쓴 과일<select value="{{ fv.rFruit }}" onChange="{{ on.rFruit }}" style="border:2px solid #F0DCD3;background:#FFFFFF;border-radius:16px;padding:12px 14px;font-size:15px;color:#3A1F1A"><option>딸기</option><option>복숭아</option><option>귤</option><option>블루베리</option></select></label>
+          </div>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">후기<textarea value="{{ fv.rText }}" onChange="{{ on.rText }}" placeholder="오늘 사우나 어땠나요?" style="border:2px solid #F0DCD3;background:#FFFFFF;border-radius:16px;padding:12px 14px;font-size:15px;min-height:96px;resize:vertical;color:#3A1F1A"></textarea></label>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px"><button type="button" onClick="{{ closeDialog }}" style="background:#FFFFFF;color:#3A1F1A;border:0;border-radius:999px;padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer">취소</button><button type="button" onClick="{{ submitReview }}" style="background:#F38081;color:#3A1F1A;border:0;border-radius:999px;padding:13px 22px;font-size:15px;font-weight:800;cursor:pointer">올리기</button></div>
+        </sc-if>
+        <sc-if value="{{ dMate }}">
+          <div style="font-family:Jua,sans-serif;font-size:30px">사우나 메이트 모집글</div>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">제목<input value="{{ fv.mTitle }}" onChange="{{ on.mTitle }}" placeholder="예) 블루베리 햇 쓰고 같이 가요" style="border:2px solid #F0DCD3;background:#FFFFFF;border-radius:16px;padding:12px 14px;font-size:15px;color:#3A1F1A"></label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">지역<input value="{{ fv.mRegion }}" onChange="{{ on.mRegion }}" placeholder="예) 서울 마포" style="border:2px solid #F0DCD3;background:#FFFFFF;border-radius:16px;padding:12px 14px;font-size:15px;color:#3A1F1A"></label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">날짜<input value="{{ fv.mDate }}" onChange="{{ on.mDate }}" placeholder="예) 12월 6일 (토)" style="border:2px solid #F0DCD3;background:#FFFFFF;border-radius:16px;padding:12px 14px;font-size:15px;color:#3A1F1A"></label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">장소<input value="{{ fv.mPlace }}" onChange="{{ on.mPlace }}" placeholder="예) 동네 찜질방" style="border:2px solid #F0DCD3;background:#FFFFFF;border-radius:16px;padding:12px 14px;font-size:15px;color:#3A1F1A"></label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">모집 인원<input type="number" min="2" max="10" value="{{ fv.mMax }}" onChange="{{ on.mMax }}" style="border:2px solid #F0DCD3;background:#FFFFFF;border-radius:16px;padding:12px 14px;font-size:15px;color:#3A1F1A"></label>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px"><button type="button" onClick="{{ closeDialog }}" style="background:#FFFFFF;color:#3A1F1A;border:0;border-radius:999px;padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer">취소</button><button type="button" onClick="{{ submitMate }}" style="background:#3C6A99;color:#FFFFFF;border:0;border-radius:999px;padding:13px 22px;font-size:15px;font-weight:800;cursor:pointer">올리기</button></div>
+        </sc-if>
+        <sc-if value="{{ dQna }}">
+          <div style="font-family:Jua,sans-serif;font-size:30px">문의하기</div>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">분류<select value="{{ fv.qCat }}" onChange="{{ on.qCat }}" style="border:2px solid #F0DCD3;background:#FFFFFF;border-radius:16px;padding:12px 14px;font-size:15px;color:#3A1F1A"><option>상품</option><option>배송</option><option>이벤트</option><option>기타</option></select></label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">제목<input value="{{ fv.qTitle }}" onChange="{{ on.qTitle }}" placeholder="궁금한 점을 짧게 적어 주세요" style="border:2px solid #F0DCD3;background:#FFFFFF;border-radius:16px;padding:12px 14px;font-size:15px;color:#3A1F1A"></label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">내용<textarea value="{{ fv.qBody }}" onChange="{{ on.qBody }}" style="border:2px solid #F0DCD3;background:#FFFFFF;border-radius:16px;padding:12px 14px;font-size:15px;min-height:96px;resize:vertical;color:#3A1F1A"></textarea></label>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px"><button type="button" onClick="{{ closeDialog }}" style="background:#FFFFFF;color:#3A1F1A;border:0;border-radius:999px;padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer">취소</button><button type="button" onClick="{{ submitQna }}" style="background:#F38081;color:#3A1F1A;border:0;border-radius:999px;padding:13px 22px;font-size:15px;font-weight:800;cursor:pointer">등록</button></div>
+        </sc-if>
+        <sc-if value="{{ dEvent }}">
+          <div style="font-family:Jua,sans-serif;font-size:30px">사우나 데이 사전 신청</div>
+          <div style="font-size:15px;line-height:1.6;opacity:0.85">일정이 확정되면 입력하신 연락처로 가장 먼저 알려 드려요.</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">이름<input value="{{ fv.eName }}" onChange="{{ on.eName }}" style="border:2px solid #F0DCD3;background:#FFFFFF;border-radius:16px;padding:12px 14px;font-size:15px;color:#3A1F1A"></label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">연락처<input value="{{ fv.ePhone }}" onChange="{{ on.ePhone }}" placeholder="010-0000-0000" style="border:2px solid #F0DCD3;background:#FFFFFF;border-radius:16px;padding:12px 14px;font-size:15px;color:#3A1F1A"></label>
+          </div>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">함께 오는 인원<input type="number" min="1" max="4" value="{{ fv.eCount }}" onChange="{{ on.eCount }}" style="border:2px solid #F0DCD3;background:#FFFFFF;border-radius:16px;padding:12px 14px;font-size:15px;color:#3A1F1A"></label>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px"><button type="button" onClick="{{ closeDialog }}" style="background:#FFFFFF;color:#3A1F1A;border:0;border-radius:999px;padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer">취소</button><button type="button" onClick="{{ submitEvent }}" style="background:#F38081;color:#3A1F1A;border:0;border-radius:999px;padding:13px 22px;font-size:15px;font-weight:800;cursor:pointer">신청하기</button></div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;showIntro&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;첫 화면&quot;},&quot;priceSingle&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:19900,&quot;tsType&quot;:&quot;number&quot;,&quot;min&quot;:0,&quot;step&quot;:100,&quot;unit&quot;:&quot;원&quot;,&quot;section&quot;:&quot;가격&quot;},&quot;priceSet2&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:36900,&quot;tsType&quot;:&quot;number&quot;,&quot;min&quot;:0,&quot;step&quot;:100,&quot;unit&quot;:&quot;원&quot;,&quot;section&quot;:&quot;가격&quot;},&quot;priceSet&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:69900,&quot;tsType&quot;:&quot;number&quot;,&quot;min&quot;:0,&quot;step&quot;:100,&quot;unit&quot;:&quot;원&quot;,&quot;section&quot;:&quot;가격&quot;},&quot;soldOut&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;tangerine&quot;,&quot;options&quot;:[&quot;none&quot;,&quot;strawberry&quot;,&quot;peach&quot;,&quot;tangerine&quot;,&quot;blueberry&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;재고&quot;}}">
+const FRUITS = [
+  { id: 'strawberry', name: '딸기', color: '#F38081', light: '#FCDCDC', dark: '#B8434A', desc: '새빨간 딸기에 초록 꼭지를 얹었어요. 사우나 사진 속에서 제일 먼저 눈에 띄는 과일.' },
+  { id: 'peach', name: '복숭아', color: '#F79977', light: '#FDE0D4', dark: '#B5542E', desc: '말랑한 분홍 복숭아. 후끈한 열기 속에서도 표정이 부드러워 보여요.' },
+  { id: 'tangerine', name: '귤', color: '#EFD780', light: '#FAF0CC', dark: '#7A5E0E', desc: '주황빛 귤 하나. 겨울 사우나에 제일 잘 어울리는 과일이에요.' },
+  { id: 'blueberry', name: '블루베리', color: '#BDD8F1', light: '#E3EEF9', dark: '#3C6A99', desc: '짙은 남색 블루베리. 차분한 취향이라면 이 과일부터.' },
+];
+const BY_NAME = Object.fromEntries(FRUITS.map(f => [f.name, f]));
+const PAYS = [['transfer', '계좌이체']];
+const ACCOUNT = { bank: '국민은행', number: '000000-00-000000', holder: '후끈정원' };
+const INK = '#3A1F1A', RED = '#F38081';
+
+class Component extends DCLogic {
+  state = {
+    screen: 'home', tab: 'places', fruit: 'strawberry', mode: 'single', qty: 1, cart: [], pair: ['strawberry', 'peach'],
+    dialog: null, toast: null, toastCart: false, photo: null, pay: 'transfer', agree: false,
+    subscribed: false, eventApplied: false, orderNo: null, restock: {}, joined: {},
+    form: { rFruit: '딸기', mMax: '4', qCat: '상품', eCount: '1', pRegion: '서울', pType: '대중목욕탕' },
+    region: '전체', pTags: [], liked: {},
+    places: [
+      { id: 'p1', name: '골목 끝 목욕탕', region: '서울', type: '대중목욕탕', tags: ['건식', '냉탕 좋음'], text: '오래된 동네 목욕탕인데 건식 사우나 온도가 딱 좋아요.', author: '땀방울', likes: 24 },
+      { id: 'p2', name: '바다 앞 스파', region: '부산', type: '호텔·스파', tags: ['노천탕', '조용함'], text: '노천탕에서 바다가 보여요. 평일 오전이 한적해요.', author: '찜질러', likes: 18 },
+      { id: 'p3', name: '24시 황토 찜질방', region: '경기·인천', type: '찜질방', tags: ['24시간', '습식'], text: '퇴근하고 늦게 가도 열려 있어서 자주 가요.', author: '귤까먹기', likes: 11 },
+      { id: 'p4', name: '숲속 핀란드 사우나', region: '제주', type: '핀란드식 사우나', tags: ['건식', '조용함'], text: '나무 향 가득한 사우나. 과일 햇이랑 사진이 잘 나와요.', author: '남색러버', likes: 9 },
+    ],
+    reviews: [
+      { id: 'r1', name: '땀방울', fruit: '딸기', text: '모자 쓰고 들어가니 다들 쳐다봐서 괜히 뿌듯했어요.', likes: 12 },
+      { id: 'r2', name: '찜질러', fruit: '복숭아', text: '눈까지 덮여서 누워 있을 때 편해요.', likes: 8 },
+      { id: 'r3', name: '귤까먹기', fruit: '귤', text: '친구랑 색 맞춰서 하나씩 샀어요.', likes: 5 },
+      { id: 'r4', name: '남색러버', fruit: '블루베리', text: '사진이 생각보다 훨씬 차분하게 나와요.', likes: 3 },
+    ],
+    mates: [
+      { id: 'm1', title: '딸기 햇 쓰고 같이 땀 빼실 분', region: '서울 성수', date: '11월 23일 (일)', place: '동네 찜질방', author: '땀방울', cur: 2, max: 4 },
+      { id: 'm2', title: '퇴근 후 사우나 메이트 구해요', region: '부산 해운대', date: '11월 27일 (목)', place: '호텔 사우나', author: '찜질러', cur: 1, max: 3 },
+      { id: 'm3', title: '과일 햇 단체 사진 찍어요', region: '경기 판교', date: '11월 30일 (일)', place: '스파 랜드', author: '귤까먹기', cur: 4, max: 4 },
+    ],
+    qnas: [
+      { no: 3, cat: '상품', title: '머리가 큰 편인데 사이즈 괜찮을까요?', author: '익명', done: false },
+      { no: 2, cat: '배송', title: '세트 구매 시 포장은 따로 되나요?', author: '복숭아', done: true },
+      { no: 1, cat: '이벤트', title: '사우나 데이 친구랑 같이 신청 가능한가요?', author: '땀방울', done: true },
+    ],
+  };
+
+  price(mode) {
+    const v = mode === 'set' ? (this.props.priceSet ?? 69900) : mode === 'set2' ? (this.props.priceSet2 ?? 36900) : (this.props.priceSingle ?? 19900);
+    return typeof v === 'number' && v > 0 ? v : null;
+  }
+  fmt(n) { return n == null ? '가격 미정' : n.toLocaleString('ko-KR') + '원'; }
+  stock(id) {
+    const so = this.props.soldOut ?? 'tangerine';
+    if (so === id) return 0;
+    if (id === 'blueberry') return 3;
+    return 99;
+  }
+  stockInfo(id) {
+    const s = this.stock(id);
+    if (s === 0) return { label: '품절', color: '#7A6660' };
+    if (s <= 5) return { label: s + '개 남음', color: '#B8434A' };
+    return { label: '구매 가능', color: '#5F6A1E' };
+  }
+  setSoldOut() { return FRUITS.some(f => this.stock(f.id) === 0); }
+
+  go = (screen, extra = {}) => { this.setState({ screen, ...extra }); window.scrollTo(0, 0); };
+  showToast(msg, cart = false) {
+    clearTimeout(this._t);
+    this.setState({ toast: msg, toastCart: cart });
+    this._t = setTimeout(() => this.setState({ toast: null }), 2600);
+  }
+  add(goCart) {
+    const { mode, fruit, qty, cart, pair } = this.state;
+    if (mode === 'set2' && pair.length < 2) return this.showToast('과일을 2개 골라 주세요.');
+    const key = mode === 'set' ? 'set' : mode === 'set2' ? 'set2:' + FRUITS.filter(f => pair.includes(f.id)).map(f => f.id).join('+') : fruit;
+    const next = cart.some(c => c.key === key) ? cart.map(c => c.key === key ? { ...c, qty: c.qty + qty } : c) : [...cart, { key, qty }];
+    this.setState({ cart: next, qty: 1 });
+    if (goCart) this.go('cart'); else this.showToast('장바구니에 담았어요!', true);
+  }
+  setQty(key, d) { this.setState(s => ({ cart: s.cart.map(c => c.key === key ? { ...c, qty: Math.max(1, c.qty + d) } : c) })); }
+  field = name => e => { const v = e.target.value; this.setState(s => ({ form: { ...s.form, [name]: v } })); };
+  componentWillUnmount() { clearTimeout(this._t); }
+
+  renderVals() {
+    const s = this.state, fv = s.form;
+    const on = {};
+    ['cName', 'cPhone', 'cAddr', 'cMemo', 'email', 'rName', 'rFruit', 'rText', 'mTitle', 'mRegion', 'mDate', 'mPlace', 'mMax', 'qCat', 'qTitle', 'qBody', 'eName', 'ePhone', 'eCount', 'pName', 'pRegion', 'pType', 'pText'].forEach(k => on[k] = this.field(k));
+    const placeOf = p => { const lk = !!s.liked[p.id]; return { ...p, tagText: p.tags.join(' · '), noPhoto: !p.photo, likes: p.likes + (lk ? 1 : 0), likeBg: lk ? '#3C6A99' : '#BDD8F1', likeColor: lk ? '#FFFFFF' : '#3C6A99', like: () => this.setState(st => ({ liked: { ...st.liked, [p.id]: !lk } })) }; };
+    const filtered = s.places.filter(p => s.region === '전체' || p.region === s.region).map(placeOf);
+    const navs = [['홈', 'home'], ['사우나 상점', 'shop']].map(([label, k]) => {
+      const active = s.screen === k;
+      return { label, color: active ? '#B8434A' : INK, bg: active ? '#FCDCDC' : 'transparent', onClick: () => this.go(k) };
+    });
+    const fruitCards = FRUITS.map(f => {
+      const st = this.stockInfo(f.id);
+      return { ...f, stockLabel: st.label, stockColor: st.color, price: this.fmt(this.price('single')), open: () => this.go('shop', { fruit: f.id, mode: 'single', qty: 1 }) };
+    });
+    const fruitOpts = FRUITS.map(f => {
+      const sel = s.mode === 'single' && s.fruit === f.id, st = this.stockInfo(f.id);
+      return { ...f, en: { strawberry: 'STRAWBERRY', peach: 'PEACH', tangerine: 'TANGERINE', blueberry: 'BLUEBERRY' }[f.id], selectTop: () => { this.setState({ fruit: f.id, mode: 'single' }); window.scrollTo({ top: 0, behavior: 'smooth' }); }, select: () => this.setState({ fruit: f.id, mode: 'single' }), border: sel ? f.color : 'transparent', bg: sel ? f.light : '#FFF6EF', opacity: this.stock(f.id) === 0 ? 0.55 : 1, stockLabel: st.label, stockColor: st.color };
+    });
+    const cur = FRUITS.find(f => f.id === s.fruit);
+    const isSet = s.mode === 'set', isSet2 = s.mode === 'set2';
+    const pairFruits = FRUITS.filter(f => s.pair.includes(f.id));
+    const pairName = pairFruits.map(f => f.name).join(' + ');
+    const soldOutNow = isSet ? this.setSoldOut() : isSet2 ? pairFruits.some(f => this.stock(f.id) === 0) : this.stock(s.fruit) === 0;
+    const rkey = isSet ? 'set' : isSet2 ? 'set2:' + s.pair.join('+') : s.fruit;
+    const pairOpts = FRUITS.map(f => {
+      const sel = s.pair.includes(f.id), st = this.stockInfo(f.id);
+      return { ...f, check: sel ? '✓' : '', border: sel ? f.color : 'transparent', bg: sel ? f.light : '#FFF6EF', opacity: this.stock(f.id) === 0 ? 0.55 : 1, stockLabel: st.label, stockColor: st.color,
+        toggle: () => this.setState(st2 => ({ pair: sel ? st2.pair.filter(x => x !== f.id) : [...st2.pair, f.id].slice(-2) })) };
+    });
+
+    const lines = s.cart.map(c => {
+      const set = c.key === 'set', s2 = c.key.startsWith('set2:');
+      const f = FRUITS.find(x => x.id === c.key), p2 = s2 ? FRUITS.filter(x => c.key.slice(5).split('+').includes(x.id)) : [];
+      const unit = this.price(set ? 'set' : s2 ? 'set2' : 'single');
+      return { key: c.key, qty: c.qty, img: set ? 'set' : s2 ? 'set2' : c.key, light: set ? '#FFF3E6' : s2 ? p2[0].light : f.light, label: set ? '과일 햇 4종 세트' : s2 ? '2종 세트 (' + p2.map(x => x.name).join(' + ') + ')' : f.name + ' 햇', unit: '개당 ' + this.fmt(unit), total: unit == null ? '가격 미정' : this.fmt(unit * c.qty), _unit: unit,
+        inc: () => this.setQty(c.key, 1), dec: () => this.setQty(c.key, -1), remove: () => this.setState(st => ({ cart: st.cart.filter(x => x.key !== c.key) })) };
+    });
+    const known = !lines.some(l => l._unit == null);
+    const sub = lines.reduce((a, l) => a + (l._unit || 0) * l.qty, 0);
+    const FREE = 50000, FEE = 3800;
+    const ship = sub >= FREE ? 0 : FEE;
+    const subtotal = known ? this.fmt(sub) : '가격 미정';
+    const shipLabel = ship ? this.fmt(ship) : '무료';
+    const grandTotal = known ? this.fmt(sub + ship) : '가격 미정';
+    const shipNote = sub >= FREE ? '5만 원 이상이라 배송비가 무료예요!' : this.fmt(FREE - sub) + ' 더 담으면 배송비 무료!';
+    const shipPct = Math.min(100, Math.round(sub / FREE * 100)) + '%';
+    const formOk = !!(fv.cName && fv.cPhone && fv.cAddr && s.agree);
+    const payDisabled = !formOk || !s.cart.length;
+
+    const NOTICES = [
+      { id: 'n1', tag: '필독', title: '후끈정원 사우나 마을이 열렸어요', date: '2026.11.12', body: '우리 동네 사우나를 추천하고, 이웃이 추천한 사우나를 찾아보세요.\n과일 햇 쓰고 다녀온 사우나도 자유롭게 소개해 주세요.' },
+      { id: 'n2', tag: '배송', title: '배송비 안내', date: '2026.11.12', body: '배송비는 3,800원이에요.\n5만 원 이상 구매하면 배송비가 무료예요.' },
+      { id: 'n3', tag: '상품', title: '단품 · 2종 세트 · 4종 세트 구성 안내', date: '2026.11.12', body: '단품 19,900원\n2종 세트 36,900원 (과일 2개 골라 담기, 개당 18,450원)\n4종 세트 69,900원 (딸기·복숭아·귤·블루베리, 개당 17,475원)' },
+    ];
+    const noticeList = NOTICES.map(n => { const open = s.notice === n.id; return { ...n, open, arrow: open ? '▲' : '▼', tagBg: n.tag === '필독' ? '#F38081' : '#FAF0CC', tagColor: n.tag === '필독' ? INK : '#7A5E0E', toggle: () => this.setState({ notice: open ? null : n.id }) }; });
+    const tabs = [['places', '사우나 추천'], ['notice', '공지사항'], ['qna', 'Q&A']].map(([k, label]) => ({ label, color: INK, bg: s.tab === k ? RED : 'transparent', select: () => this.setState({ tab: k }) }));
+    const mateList = s.mates.map(m => {
+      const j = !!s.joined[m.id], c = m.cur + (j ? 1 : 0), full = !j && c >= m.max;
+      return { ...m, count: c + '/' + m.max + '명', full, btnLabel: j ? '참여 취소' : full ? '모집 마감' : '같이 가요', btnBg: j ? '#FFFFFF' : full ? '#EFE6E1' : '#3C6A99', btnColor: j ? '#3C6A99' : full ? '#7A6660' : '#FFFFFF',
+        join: () => { this.setState(st => ({ joined: { ...st.joined, [m.id]: !j } })); if (!j) this.showToast('메이트 신청 완료! 작성자에게 알림을 보냈어요.'); } };
+    });
+    const close = () => this.setState({ dialog: null, photo: null });
+    const rots = ['-2deg', '1.5deg', '-1deg', '2deg'];
+
+    return {
+      toTop: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
+      detailTabs: [['info', '상세정보', ''], ['related', '관련상품', ''], ['reviews', '구매후기', String(s.reviews.length)], ['qna', '상품문의', String(s.qnas.length)], ['guide', '쇼핑가이드', '']].map(([k, label, count]) => {
+        const on = (s.dtab || 'info') === k;
+        return { label, count, line: on ? '#3A1F1A' : 'transparent', weight: on ? 800 : 500, select: () => this.setState({ dtab: k }) };
+      }),
+      dtInfo: (s.dtab || 'info') === 'info', dtRelated: s.dtab === 'related', dtReviews: s.dtab === 'reviews', dtQna: s.dtab === 'qna', dtGuide: s.dtab === 'guide',
+      qnaCount: s.qnas.length,
+      related: [...FRUITS.filter(f => !(s.mode === 'single' && f.id === s.fruit)).map(f => ({ name: f.name + ' 햇', light: f.light, img: f.id, price: this.fmt(this.price('single')), open: () => { this.setState({ fruit: f.id, mode: 'single', dtab: 'info' }); window.scrollTo({ top: 0, behavior: 'smooth' }); } })),
+        ...(s.mode === 'set' ? [] : [{ name: '4종 세트', light: '#E3EEF9', img: 'set', price: this.fmt(this.price('set')), open: () => { this.setState({ mode: 'set', dtab: 'info' }); window.scrollTo({ top: 0, behavior: 'smooth' }); } }])].slice(0, 4),
+      setCards: [['single', '단품', '1개', '#FCDCDC', 1], ['set2', '2종 세트', '과일 2개 골라 담기', '#FAF0CC', 2], ['set', '4종 세트', '딸기·복숭아·귤·블루베리', '#E3EEF9', 4]].map(([m, name, tag, bg, n]) => {
+        const p = this.price(m), one = this.price('single');
+        return { name, tag, bg, price: this.fmt(p), unit: n === 1 ? '' : p == null ? '' : '개당 ' + this.fmt(Math.round(p / n)) + (one ? ' · 개당 ' + this.fmt(one - Math.round(p / n)) + ' 할인' : ''),
+          pick: () => { this.setState({ mode: m }); window.scrollTo({ top: 0, behavior: 'smooth' }); } };
+      }),
+      showIntro: (this.props.showIntro ?? true) && !s.entered,
+      enterSite: e => { e && e.stopPropagation && e.stopPropagation(); this.setState({ entered: true }); },
+      navs,
+      menuShown: !!s.menu, menuOpen: () => this.setState({ menu: true }), menuClose: () => this.setState({ menu: false }), menuToggle: () => this.setState({ menu: !s.menu }),
+      villageBg: s.screen === 'community' ? '#FCDCDC' : 'transparent', villageColor: s.screen === 'community' ? '#B8434A' : INK,
+      villageMenu: [
+        ['사우나 추천', () => this.go('community', { tab: 'places', menu: false })],
+        ['우리 동네 사우나 추천하기', () => this.go('community', { tab: 'places', dialog: 'place', menu: false })],
+        ['리뷰', () => this.go('shop', { dtab: 'reviews', menu: false })],
+        ['공지사항', () => this.go('community', { tab: 'notice', menu: false })],
+        ['Q&A', () => this.go('community', { tab: 'qna', menu: false })],
+      ].map(([label, go]) => ({ label, go })),
+      noticeList, tabNotice: s.tab === 'notice',
+      cartCount: s.cart.reduce((a, c) => a + c.qty, 0),
+      isHome: s.screen === 'home', isShop: s.screen === 'shop', isCart: s.screen === 'cart', isCheckout: s.screen === 'checkout', isDone: s.screen === 'done', isCommunity: s.screen === 'community',
+      goHome: () => this.go('home'), goShop: () => this.go('shop'), goSetShop: () => this.go('shop', { mode: 'set', qty: 1 }), goCart: () => this.go('cart', { toast: null }),
+      goMate: () => this.go('community', { tab: 'places' }), goReviews: () => this.go('community', { tab: 'places' }),
+      goPlaces: () => this.go('community', { tab: 'places' }), goRecommend: () => this.go('community', { tab: 'places', dialog: 'place' }),
+      placePreview: [...s.places].sort((a, b) => b.likes - a.likes).slice(0, 3).map(placeOf),
+      regionChips: ['전체', '서울', '경기·인천', '부산', '대구·경북', '제주', '그 외 지역'].map(r => { const on = s.region === r; return { label: r, bg: on ? '#3C6A99' : '#FFF6EF', color: on ? '#FFFFFF' : INK, border: on ? '#3C6A99' : '#F0DCD3', select: () => this.setState({ region: r }) }; }),
+      regionTitle: s.region === '전체' ? '전국' : s.region, placeCount: filtered.length, placeList: filtered, noPlaces: !filtered.length,
+      tabPlaces: s.tab === 'places', openPlace: () => this.setState({ dialog: 'place', pTags: [] }), dPlace: s.dialog === 'place',
+      tagOpts: ['건식', '습식', '노천탕', '냉탕 좋음', '조용함', '24시간'].map(t => { const on = s.pTags.includes(t); return { label: t, bg: on ? '#FCDCDC' : '#FFFFFF', color: on ? '#B8434A' : INK, border: on ? '#F38081' : '#F0DCD3', toggle: () => this.setState(st => ({ pTags: on ? st.pTags.filter(x => x !== t) : [...st.pTags, t] })) }; }),
+      submitPlace: () => {
+        if (!fv.pName) return this.showToast('사우나 이름을 적어 주세요.');
+        this.setState(st => ({ places: [{ id: 'n' + Date.now(), name: fv.pName, region: fv.pRegion || '서울', type: fv.pType || '대중목욕탕', tags: st.pTags, text: fv.pText || '추천해요!', author: '나', likes: 0, photo: st.photo }, ...st.places], region: '전체', dialog: null, photo: null, pTags: [], form: { ...st.form, pName: '', pText: '' } }));
+        this.showToast('추천 고마워요! 사우나 마을에 소개했어요.');
+      },
+      goCheckout: () => this.go('checkout'),
+      fruitCards, fruitOpts,
+      insta: ['사우나 갈 때, 머리 위에 과일 하나', '오늘의 과일은?', '후끈정원 추천템 소개', '나랑 같이 사우나 갈까?'].map((label, i) => ({ label, rot: rots[i] })),
+      matePreview: mateList.slice(0, 3),
+      shopTitle: isSet ? '과일 햇 4종 세트' : isSet2 ? '과일 햇 2종 세트' : cur.name + ' 햇', shopImg: isSet ? 'set' : isSet2 ? 'set2' : cur.id, shopLight: isSet ? '#FFF0E8' : isSet2 ? (pairFruits[0] || cur).light : cur.light,
+      shopPrice: this.fmt(this.price(isSet ? 'set' : isSet2 ? 'set2' : 'single')),
+      shopUnit: (() => { if (s.mode === 'single') return ''; const n = isSet ? 4 : 2, p = this.price(isSet ? 'set' : 'set2'), one = this.price('single'); if (p == null) return ''; const u = Math.round(p / n); return '개당 ' + this.fmt(u) + (one ? ' · 단품보다 개당 ' + this.fmt(one - u) + ' 아껴요' : ''); })(),
+      shopDesc: isSet ? '네 가지 과일을 한 번에. 친구, 가족과 하나씩 나눠 쓰기 좋아요.' : isSet2 ? (pairFruits.length === 2 ? pairName + ' 조합이에요. 둘이 사우나 갈 때 하나씩 나눠 쓰기 좋아요.' : '좋아하는 과일 두 개를 골라 나만의 세트를 만들어 보세요.') : cur.desc,
+      isSingle: s.mode === 'single', isSet, isSet2, pairOpts, pairCount: s.pair.length,
+      setSingle: () => this.setState({ mode: 'single' }), setSet: () => this.setState({ mode: 'set' }), setSet2: () => this.setState({ mode: 'set2' }),
+      segSingleBg: s.mode === 'single' ? RED : 'transparent', segSingleColor: INK, segSetBg: isSet ? RED : 'transparent', segSetColor: INK, segSet2Bg: isSet2 ? RED : 'transparent',
+      setStockLabel: this.setSoldOut() ? '일부 과일 품절로 세트 구매가 잠시 어려워요.' : '',
+      qty: s.qty, qtyUp: () => this.setState({ qty: s.qty + 1 }), qtyDown: () => this.setState({ qty: Math.max(1, s.qty - 1) }),
+      canBuy: !soldOutNow, soldOutNow, addToCart: () => this.add(false), buyNow: () => this.add(true),
+      restockLabel: s.restock[rkey] ? '재입고 알림 신청됨 ✓' : '재입고 알림 받기',
+      restockAlert: () => { this.setState({ restock: { ...s.restock, [rkey]: true } }); this.showToast('다시 익으면 바로 알려 드릴게요.'); },
+      cartEmpty: !s.cart.length, cartHas: !!s.cart.length, lines, subtotal, shipLabel, grandTotal, shipNote, shipPct,
+      fv, on, agree: s.agree, toggleAgree: () => this.setState({ agree: !s.agree }),
+      pays: PAYS.map(([k, label]) => ({ label, border: s.pay === k ? RED : '#F0DCD3', bg: s.pay === k ? '#FCDCDC' : '#FFFFFF', select: () => this.setState({ pay: k }) })),
+      payDisabled, payOpacity: payDisabled ? 0.45 : 1, payHint: !formOk,
+      placeOrder: () => this.go('deposit', { orderNo: 'HG' + Date.now().toString().slice(-8), orderTotal: grandTotal, orderName: fv.cName }),
+      isDeposit: s.screen === 'deposit',
+      confirmDeposit: () => this.go('done', { cart: [], agree: false }),
+      backToCheckout: () => this.go('checkout'),
+      orderNo: s.orderNo, orderTotal: s.orderTotal, orderName: s.orderName || '주문자',
+      accBank: ACCOUNT.bank, accNumber: ACCOUNT.number, accHolder: ACCOUNT.holder,
+      copyAccount: () => { try { navigator.clipboard.writeText(ACCOUNT.bank + ' ' + ACCOUNT.number); } catch (e) {} this.showToast('계좌번호를 복사했어요.'); },
+      tabs, tabReviews: s.tab === 'reviews', tabMate: s.tab === 'mate', tabQna: s.tab === 'qna',
+      reviewCount: s.reviews.length,
+      reviewList: s.reviews.map(r => { const f = BY_NAME[r.fruit] || FRUITS[0]; return { ...r, light: f.light, dark: f.dark, noPhoto: !r.photo, like: () => this.setState(st => ({ reviews: st.reviews.map(x => x.id === r.id ? { ...x, likes: x.likes + 1 } : x) })) }; }),
+      mateList,
+      qnaList: s.qnas.map(q => ({ ...q, status: q.done ? '답변 완료' : '답변 대기', bg: q.done ? '#EEF0CC' : '#FAF0CC', color: q.done ? '#5F6A1E' : '#7A5E0E' })),
+      eventApplied: s.eventApplied, eventLabel: s.eventApplied ? '신청 완료 ✓' : '사전 신청하기 →',
+      openReview: () => this.setState({ dialog: 'review' }), openMate: () => this.setState({ dialog: 'mate' }), openQna: () => this.setState({ dialog: 'qna' }), openEvent: () => this.setState({ dialog: 'event' }),
+      dialogOpen: !!s.dialog, dReview: s.dialog === 'review', dMate: s.dialog === 'mate', dQna: s.dialog === 'qna', dEvent: s.dialog === 'event',
+      closeDialog: close, stop: e => e.stopPropagation(), photoPreview: s.photo,
+      onPhoto: e => { const f = e.target.files && e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => this.setState({ photo: rd.result }); rd.readAsDataURL(f); },
+      submitReview: () => {
+        if (!fv.rText) return;
+        this.setState(st => ({ reviews: [{ id: 'n' + Date.now(), name: fv.rName || '익명', fruit: fv.rFruit || '딸기', text: fv.rText, likes: 0, photo: st.photo }, ...st.reviews], dialog: null, photo: null, form: { ...st.form, rName: '', rText: '' } }));
+        this.showToast('후기가 올라갔어요. 고마워요!');
+      },
+      submitMate: () => {
+        if (!fv.mTitle) return;
+        this.setState(st => ({ mates: [{ id: 'n' + Date.now(), title: fv.mTitle, region: fv.mRegion || '지역 미정', date: fv.mDate || '날짜 미정', place: fv.mPlace || '장소 미정', author: '나', cur: 1, max: Math.max(2, parseInt(fv.mMax) || 4) }, ...st.mates], dialog: null, form: { ...st.form, mTitle: '', mRegion: '', mDate: '', mPlace: '' } }));
+        this.showToast('모집글을 올렸어요.');
+      },
+      submitQna: () => {
+        if (!fv.qTitle) return;
+        this.setState(st => ({ qnas: [{ no: st.qnas.length + 1, cat: fv.qCat || '상품', title: fv.qTitle, author: '나', done: false }, ...st.qnas], dialog: null, form: { ...st.form, qTitle: '', qBody: '' } }));
+        this.showToast('문의가 등록됐어요. 금방 답해 드릴게요.');
+      },
+      submitEvent: () => { if (!fv.eName || !fv.ePhone) return; this.setState({ eventApplied: true, dialog: null }); this.showToast('사우나 데이 사전 신청 완료!'); },
+      notSubscribed: !s.subscribed, subscribed: s.subscribed,
+      subscribe: () => { if (!/.+@.+\..+/.test(fv.email || '')) return this.showToast('이메일 주소를 확인해 주세요.'); this.setState({ subscribed: true }); },
+      toast: s.toast, toastCart: s.toastCart,
+    };
+  }
+}
+</script>
+</body>
+</html>
